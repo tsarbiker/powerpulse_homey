@@ -221,18 +221,13 @@ def stroke_dense(d, pts, width, color):
 
 def app_image(w, h, path):
     """Charger centred (Homey crops the middle of this image for the app page banner),
-    with a glowing AC sine wave running across the full width behind it."""
+    on the brand gradient."""
     W, H = w * SS, h * SS
     img = vertical_gradient((W, H), BRAND, BRAND_DARK).convert("RGBA")
     light = Image.new("L", (W, H), 0)
     ImageDraw.Draw(light).ellipse([W * 0.2, -H * 0.3, W * 0.8, H * 0.8], fill=55)
     light = light.filter(ImageFilter.GaussianBlur(W * 0.08))
     img.paste(Image.new("RGBA", (W, H), (255, 255, 255, 255)), (0, 0), light)
-    pts = sine_points(W, H * 0.42, H * 0.2)
-    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    stroke_dense(ImageDraw.Draw(glow), pts, H * 0.03, LED + (255,))
-    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(H * 0.018)))
-    stroke_dense(ImageDraw.Draw(img), pts, H * 0.012, (200, 255, 235, 255))
     draw_charger(img, W * 0.5, H * 0.06, H * 0.88)
     img.convert("RGB").resize((w, h), Image.LANCZOS).save(path, optimize=True)
 
