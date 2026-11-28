@@ -1,6 +1,7 @@
-# PowerPulse for EcoFlow — Homey app
+# PowerPulse Gen 1 for EcoFlow — Homey app
 
-Unofficial [Homey](https://homey.app) app for the **EcoFlow PowerPulse (v1)** EV charger.
+Unofficial [Homey](https://homey.app) app for the original **EcoFlow PowerPulse (Gen 1)** EV charger.
+Not compatible with PowerPulse 2 / 2X (different, protobuf-based protocol).
 
 > Not made by, endorsed by or affiliated with EcoFlow.
 
@@ -59,6 +60,16 @@ Commands are published to `/app/<userId>/<sn>/thing/property/set` (reply on `set
 | Stop charging | `RemoteStopTransaction` | `transactionId` (from `meterValuesRpt`) |
 
 This is an unofficial API and may change without notice.
+
+## OCPP
+
+Internally the PowerPulse Gen 1 speaks OCPP 1.6 to EcoFlow's own cloud (BootNotification, status,
+MeterValues, Start/StopTransaction, DataTransfer with vendorId `EF-A`), but unlike the PowerPulse 2
+it offers no setting to connect to a third-party OCPP backend.
+
+## Images
+
+The illustrations are original artwork, generated with `python3 scripts/make_images.py`.
 
 ## Development
 

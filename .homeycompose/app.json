@@ -7,21 +7,23 @@
     "local"
   ],
   "name": {
-    "en": "PowerPulse for EcoFlow"
+    "en": "PowerPulse Gen 1 for EcoFlow"
   },
   "description": {
-    "en": "Follow your EV charging live in Homey"
+    "en": "Follow and control your EV charging in Homey"
   },
   "category": [
     "energy"
   ],
   "tags": {
     "en": [
+      "charging",
       "ecoflow",
-      "powerpulse",
       "ev charger",
-      "wallbox",
-      "charging"
+      "ev charging",
+      "powerpulse",
+      "powerpulse gen 1",
+      "wallbox"
     ]
   },
   "brandColor": "#1E7F5C",

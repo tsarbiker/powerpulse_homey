@@ -3,6 +3,6 @@
     "en": "First release: live charging data and charging started/stopped flows."
   },
   "1.1.0": {
-    "en": "Controls: start/stop charging, charging current, full speed, plug & charge and indicator light, from the device and from flows. 'Finishing' status."
+    "en": "Controls: start/stop charging, charging current, full speed, plug & charge and indicator light, from the device and from flows. 'Finishing' status. New name and images."
   }
 }
