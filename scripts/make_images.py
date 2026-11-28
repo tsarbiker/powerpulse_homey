@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the app and driver images (original illustration of a portrait wallbox).
+"""Render the app and driver images (original illustration of the PowerPulse Gen 1 with its cable holder).
 
     python3 scripts/make_images.py
 """
@@ -58,96 +58,145 @@ def stroke(draw, pts, width, color):
         draw.ellipse([x - r, y - r, x + r, y + r], fill=color)
 
 
+def ellipse_points(cx, cy, rx, ry, a0=0, a1=360, n=360):
+    pts = []
+    for i in range(n + 1):
+        a = math.radians(a0 + (a1 - a0) * i / n)
+        pts.append((cx + rx * math.cos(a), cy + ry * math.sin(a)))
+    return pts
+
+
+def g(v):
+    """Neutral grey (the real charger has no colour tint)."""
+    return (v, v, v)
+
+
 def draw_charger(img, cx, top, height):
-    """Draw the wallbox with cable and plug onto img (RGBA, supersampled coordinates)."""
-    W, H = img.size
-    h = height
-    w = h * 0.63
-    x0, y0 = cx - w / 2, top
-    x1, y1 = cx + w / 2, top + h
-    rad = w * 0.16
+    """PowerPulse Gen 1 style wallbox with its wall holster and coiled cable.
+    Proportions and greys measured from a reference photo; `height` = whole composition."""
+    u = height
+    X = lambda f: cx + f * u  # noqa: E731
+    Y = lambda f: top + f * u  # noqa: E731
+    d = ImageDraw.Draw(img)
+    cw = u * 0.0125
+    CAB, CAB_HI = g(50), g(84)
 
-    # soft drop shadow
+    # ---------------- geometry
+    bx0, bx1, by0, by1 = X(-0.088), X(0.088), Y(0.0), Y(0.30)
+    split = Y(0.21)                      # silver front / dark band
+    brad = u * 0.012
+    hc = X(0.005)                        # holster centre
+    cov = (hc - u * 0.046, Y(0.516), hc + u * 0.046, Y(0.600))
+    back = (hc - u * 0.054, Y(0.548), hc + u * 0.054, Y(0.680))
+    loops = [(X(-0.004), Y(0.752), u * 0.232, u * 0.250), (X(0.002), Y(0.748), u * 0.203, u * 0.233)]
+
+    # ---------------- shadows
     sh = Image.new("L", img.size, 0)
-    ImageDraw.Draw(sh).rounded_rectangle([x0 + w * 0.04, y0 + h * 0.05, x1 + w * 0.06, y1 + h * 0.05], radius=rad, fill=110)
-    sh = sh.filter(ImageFilter.GaussianBlur(h * 0.045))
+    sd = ImageDraw.Draw(sh)
+    sd.rounded_rectangle([bx0 + u * 0.01, by0 + u * 0.012, bx1 + u * 0.016, by1 + u * 0.016], radius=brad, fill=95)
+    sd.rounded_rectangle([back[0] + u * 0.008, back[1] + u * 0.01, back[2] + u * 0.014, back[3] + u * 0.014], radius=u * 0.01, fill=80)
+    sh = sh.filter(ImageFilter.GaussianBlur(u * 0.014))
     img.paste(Image.new("RGBA", img.size, (0, 0, 0, 255)), (0, 0), sh)
-
-    # cable (behind the plug, in front of the shadow): leaves the bottom, loops, ends in the plug
     d = ImageDraw.Draw(img)
-    cw = w * 0.085
-    start = (cx + w * 0.18, y1 - h * 0.02)
-    loop_end = (cx + w * 0.78, y1 - h * 0.30)
-    path = bezier(start, (cx + w * 0.2, y1 + h * 0.30), (cx + w * 1.05, y1 + h * 0.22), loop_end)
-    stroke(d, path, cw, CABLE)
-    stroke(d, [(x - cw * 0.12, y - cw * 0.12) for x, y in path], cw * 0.25, CABLE_HI)
 
-    # housing with vertical gradient
-    body = vertical_gradient(img.size, BODY_TOP, BODY_BOTTOM).convert("RGBA")
-    img.paste(body, (0, 0), rounded_mask(img.size, [x0, y0, x1, y1], rad))
+    # ---------------- cable loops (behind the holster)
+    for lx, ly, rx, ry in loops:
+        stroke(d, ellipse_points(lx, ly, rx, ry, 0, 360, 720), cw, CAB)
+        stroke(d, [(x - cw * 0.18, y - cw * 0.18) for x, y in ellipse_points(lx, ly, rx, ry, 150, 300, 300)], cw * 0.22, CAB_HI)
+
+    # main cable: right gland -> down -> into the loops at the top right
+    a = math.radians(-48)
+    ex_, ey_ = loops[0][0] + loops[0][2] * math.cos(a), loops[0][1] + loops[0][3] * math.sin(a)
+    tx, ty = -math.sin(a) * loops[0][2], math.cos(a) * loops[0][3]  # loop tangent
+    k = 0.35
+    stroke(d, bezier((X(0.05), Y(0.33)), (X(0.05), Y(0.44)), (ex_ + tx * k, ey_ + ty * k * -1 if False else ey_ - ty * k), (ex_, ey_)), cw, CAB)
+    # pigtail with round cap (left gland)
+    stroke(d, [(X(-0.04), Y(0.33) + i * u * 0.0008) for i in range(int(0.075 / 0.0008))], cw * 0.8, CAB)
+    cr = u * 0.016
+    d.ellipse([X(-0.04) - cr, Y(0.413) - cr, X(-0.04) + cr, Y(0.413) + cr], fill=g(44))
+    d.ellipse([X(-0.04) - cr * 0.55, Y(0.413) - cr * 0.7, X(-0.04) + cr * 0.1, Y(0.413) - cr * 0.2], fill=g(70))
+
+    # ---------------- glands with ribbed nuts
+    for gx in (X(-0.04), X(0.05)):
+        d.rounded_rectangle([gx - u * 0.016, by1 - u * 0.002, gx + u * 0.016, by1 + u * 0.016], radius=u * 0.003, fill=g(46))
+        for k in range(4):
+            xx = gx - u * 0.012 + k * u * 0.008
+            d.line([(xx, by1 + u * 0.002), (xx, by1 + u * 0.014)], fill=g(30), width=max(1, int(u * 0.002)))
+        d.rounded_rectangle([gx - u * 0.010, by1 + u * 0.014, gx + u * 0.010, by1 + u * 0.034], radius=u * 0.003, fill=g(38))
+
+    # ---------------- housing
+    front = vertical_gradient(img.size, g(212), g(176)).convert("RGBA")
+    tex = Image.new("L", img.size, 0)
+    td = ImageDraw.Draw(tex)
+    rnd = __import__("random").Random(3)
+    yy = by0
+    while yy < split:
+        td.line([(bx0, yy), (bx1, yy)], fill=rnd.randint(0, 16), width=max(1, int(u * 0.0012)))
+        yy += u * 0.0024
+    front.paste(Image.new("RGBA", img.size, (255, 255, 255, 255)), (0, 0), tex)
+    fm = Image.new("L", img.size, 0)
+    ImageDraw.Draw(fm).rounded_rectangle([bx0, by0, bx1, split + brad], radius=brad, fill=255)
+    img.paste(front, (0, 0), fm)
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([x0, y0, x1, y1], radius=rad, outline=(190, 195, 202), width=max(2, int(w * 0.012)))
-    # top highlight
-    hl = Image.new("L", img.size, 0)
-    ImageDraw.Draw(hl).rounded_rectangle([x0 + w * 0.05, y0 + h * 0.015, x1 - w * 0.05, y0 + h * 0.06], radius=rad, fill=90)
-    hl = hl.filter(ImageFilter.GaussianBlur(w * 0.02))
-    img.paste(Image.new("RGBA", img.size, (255, 255, 255, 255)), (0, 0), hl)
+    # top edge highlight, side shading
+    d.line([(bx0 + brad, by0 + u * 0.002), (bx1 - brad, by0 + u * 0.002)], fill=g(232), width=max(1, int(u * 0.003)))
+    d.rectangle([bx0, by0 + brad, bx0 + u * 0.004, split], fill=g(200))
+    d.rectangle([bx1 - u * 0.005, by0 + brad, bx1, split], fill=g(160))
 
-    # dark front panel
-    px0, py0, px1, py1 = x0 + w * 0.09, y0 + h * 0.07, x1 - w * 0.09, y1 - h * 0.17
-    prad = rad * 0.7
-    panel = vertical_gradient(img.size, (40, 45, 53), PANEL).convert("RGBA")
-    img.paste(panel, (0, 0), rounded_mask(img.size, [px0, py0, px1, py1], prad))
+    # dark band
+    band = vertical_gradient(img.size, g(72), g(60)).convert("RGBA")
+    bm = Image.new("L", img.size, 0)
+    ImageDraw.Draw(bm).rounded_rectangle([bx0, split - brad, bx1, by1], radius=brad, fill=255)
+    ImageDraw.Draw(bm).rectangle([bx0, split - brad, bx1, split], fill=0)
+    img.paste(band, (0, 0), bm)
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([px0, py0, px1, py1], radius=prad, outline=PANEL_EDGE, width=max(2, int(w * 0.01)))
-    # glass reflection
-    gl = Image.new("L", img.size, 0)
-    ImageDraw.Draw(gl).polygon([(px0, py0 + (py1 - py0) * 0.05), (px0 + (px1 - px0) * 0.55, py0), (px0 + (px1 - px0) * 0.2, py0), (px0, py0 + (py1 - py0) * 0.25)], fill=40)
-    gl = gl.filter(ImageFilter.GaussianBlur(w * 0.01))
-    img.paste(Image.new("RGBA", img.size, (255, 255, 255, 255)), (0, 0), Image.composite(gl, Image.new("L", img.size, 0), rounded_mask(img.size, [px0, py0, px1, py1], prad)))
+    # lip: the silver front overhangs the band (shadow line under it)
+    d.rectangle([bx0, split, bx1, split + u * 0.009], fill=g(38))
+    # light window centred under the lip
+    d.rounded_rectangle([X(-0.035), split + u * 0.002, X(0.035), split + u * 0.011], radius=u * 0.004, fill=g(196))
+    # subtle band edge highlights
+    d.line([(bx0 + u * 0.004, split + u * 0.012), (bx0 + u * 0.004, by1 - brad)], fill=g(84), width=max(1, int(u * 0.002)))
+    # tiny notch at the bottom centre
+    d.rectangle([X(0.006), by1 - u * 0.006, X(0.022), by1], fill=g(46))
 
-    # LED status strip with glow
-    lx0, lx1 = cx - w * 0.035, cx + w * 0.035
-    ly0, ly1 = py0 + (py1 - py0) * 0.16, py0 + (py1 - py0) * 0.56
-    glow = Image.new("L", img.size, 0)
-    ImageDraw.Draw(glow).rounded_rectangle([lx0 - w * 0.03, ly0 - w * 0.03, lx1 + w * 0.03, ly1 + w * 0.03], radius=w * 0.06, fill=200)
-    glow = glow.filter(ImageFilter.GaussianBlur(w * 0.06))
-    img.paste(Image.new("RGBA", img.size, LED + (255,)), (0, 0), glow)
+    # ---------------- holster back plate
+    d.rounded_rectangle(back, radius=u * 0.008, fill=g(74))
+    d.rounded_rectangle([back[0], back[1], back[0] + u * 0.004, back[3] - u * 0.008], radius=u * 0.002, fill=g(90))
+
+    # cable segments passing over the back plate, under the cover
+    for lx, ly, rx, ry in loops:
+        stroke(d, ellipse_points(lx, ly, rx, ry, 245, 295, 120), cw, CAB)
+
+    # ---------------- cover (cup shape: wide flat top, sides tapering in)
+    c0x, c0y, c1x, c1y = cov
+    cup = [(c0x, c0y + u * 0.006), (c0x + u * 0.006, c0y), (c1x - u * 0.006, c0y), (c1x, c0y + u * 0.006),
+           (c1x - u * 0.004, c1y - u * 0.03), (c1x - u * 0.016, c1y), (c0x + u * 0.016, c1y), (c0x + u * 0.004, c1y - u * 0.03)]
+    cm = Image.new("L", img.size, 0)
+    ImageDraw.Draw(cm).polygon(cup, fill=255)
+    img.paste(vertical_gradient(img.size, g(118), g(96)).convert("RGBA"), (0, 0), cm)
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([lx0, ly0, lx1, ly1], radius=w * 0.035, fill=(170, 255, 225))
+    d.line([(c0x + u * 0.006, c0y + u * 0.002), (c1x - u * 0.006, c0y + u * 0.002)], fill=g(146), width=max(1, int(u * 0.003)))
+    # light latch strip under the cover
+    d.rounded_rectangle([hc - u * 0.031, c1y - u * 0.004, hc + u * 0.031, c1y + u * 0.013], radius=u * 0.003, fill=g(122))
 
-    # small bolt mark under the strip
-    bs = w * 0.07
-    bx, by = cx, py0 + (py1 - py0) * 0.75
-    d.polygon([(bx + bs * 0.15, by - bs), (bx - bs * 0.55, by + bs * 0.12), (bx - bs * 0.02, by + bs * 0.12),
-               (bx - bs * 0.15, by + bs), (bx + bs * 0.55, by - bs * 0.12), (bx + bs * 0.02, by - bs * 0.12)], fill=(120, 128, 140))
-
-    # cable gland at the bottom
-    d.rounded_rectangle([start[0] - cw * 0.8, y1 - h * 0.05, start[0] + cw * 0.8, y1 + h * 0.015], radius=cw * 0.3, fill=(60, 64, 72))
-
-    # Type 2 plug at the end of the cable
-    ang = math.radians(-35)
-    pl, pw = w * 0.34, w * 0.2
-    ex, ey = loop_end
-    def rot(x, y):
-        return (ex + x * math.cos(ang) - y * math.sin(ang), ey + x * math.sin(ang) + y * math.cos(ang))
-    handle = [rot(-pl * 0.1, -pw * 0.38), rot(pl * 0.62, -pw * 0.45), rot(pl * 0.62, pw * 0.45), rot(-pl * 0.1, pw * 0.38)]
-    d.polygon(handle, fill=(52, 56, 64))
-    head_c = rot(pl * 0.78, 0)
-    hr = pw * 0.62
-    d.ellipse([head_c[0] - hr, head_c[1] - hr, head_c[0] + hr, head_c[1] + hr], fill=(60, 64, 72), outline=(95, 100, 110), width=max(2, int(w * 0.012)))
-    fr = hr * 0.72
-    d.ellipse([head_c[0] - fr, head_c[1] - fr, head_c[0] + fr, head_c[1] + fr], fill=(24, 26, 30))
-    for k in range(7):
-        if k == 6:
-            px, py = head_c
-        else:
-            a = math.radians(k * 60 + 30)
-            px, py = head_c[0] + math.cos(a) * fr * 0.55, head_c[1] + math.sin(a) * fr * 0.55
-        pr = fr * 0.13
-        d.ellipse([px - pr, py - pr, px + pr, py + pr], fill=(150, 156, 166))
-    # LED ring on the plug
-    d.arc([head_c[0] - hr * 1.02, head_c[1] - hr * 1.02, head_c[0] + hr * 1.02, head_c[1] + hr * 1.02], 200, 340, fill=LED, width=max(2, int(w * 0.018)))
+    # ---------------- Type 2 plug docked, pointing down
+    pt = c1y + u * 0.013
+    prof = [(0.000, 0.026), (0.010, 0.032), (0.035, 0.031), (0.060, 0.024), (0.100, 0.019),
+            (0.150, 0.016), (0.185, 0.014), (0.200, 0.010)]
+    right = [(hc + w * u, pt + t * u) for t, w in prof]
+    left = [(hc - w * u, pt + t * u) for t, w in reversed(prof)]
+    d.polygon(right + left, fill=g(44))
+    # left highlight and grip ridges
+    hl = [(hc - w * u * 0.55, pt + t * u) for t, w in prof[1:-1]]
+    hl2 = [(hc - w * u * 0.8, pt + t * u) for t, w in reversed(prof[1:-1])]
+    d.polygon(hl + hl2, fill=g(68))
+    for k in range(5):
+        ry_ = pt + u * (0.11 + k * 0.014)
+        d.line([(hc - u * 0.014, ry_), (hc + u * 0.014, ry_)], fill=g(40), width=max(1, int(u * 0.0018)))
+    # strain relief and cable down to the loops
+    pb = pt + u * 0.200
+    d.rounded_rectangle([hc - u * 0.009, pb - u * 0.002, hc + u * 0.009, pb + u * 0.03], radius=u * 0.004, fill=g(40))
+    stroke(d, bezier((hc, pb + u * 0.03), (hc, Y(0.93)), (hc - u * 0.02, Y(0.975)), (X(-0.06), Y(0.998))), cw, CAB)
 
 
 def pulse_line(img, x0, x1, y, amp, width, color):
@@ -177,14 +226,14 @@ def app_image(w, h, path):
     pulse_line(glow, W * 0.50, W * 0.98, H * 0.52, H * 0.22, int(H * 0.035), LED + (255,))
     img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(H * 0.02)))
     pulse_line(img, W * 0.50, W * 0.98, H * 0.52, H * 0.22, int(H * 0.018), (190, 255, 230, 255))
-    draw_charger(img, W * 0.30, H * 0.12, H * 0.66)
+    draw_charger(img, W * 0.27, H * 0.06, H * 0.88)
     img.convert("RGB").resize((w, h), Image.LANCZOS).save(path, optimize=True)
 
 
 def driver_image(size, path):
     S = size * SS
     img = Image.new("RGBA", (S, S), (255, 255, 255, 255))
-    draw_charger(img, S * 0.44, S * 0.08, S * 0.68)
+    draw_charger(img, S * 0.5, S * 0.04, S * 0.92)
     img.convert("RGB").resize((size, size), Image.LANCZOS).save(path, optimize=True)
 
 
