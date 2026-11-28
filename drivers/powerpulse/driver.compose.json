@@ -4,16 +4,19 @@
   },
   "class": "other",
   "capabilities": [
-    "charger_status",
     "charging",
+    "charger_status",
     "ev_connected",
+    "charging_mode",
+    "charge_current_limit",
     "measure_power",
     "measure_current",
     "measure_voltage",
     "session_energy",
     "session_cost",
-    "charge_current_limit",
-    "measure_temperature"
+    "measure_temperature",
+    "plug_and_charge",
+    "indicator_light"
   ],
   "capabilitiesOptions": {
     "measure_temperature": {

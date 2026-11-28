@@ -10,6 +10,10 @@
   "status": {
     "available": "No car",
     "charging": "Charging",
-    "connected": "Car connected, not charging"
+    "connected": "Car connected, not charging",
+    "finishing": "Finishing"
+  },
+  "control": {
+    "no_car": "No car is connected to the charger."
   }
 }

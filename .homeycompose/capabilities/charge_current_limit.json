@@ -1,11 +1,18 @@
 {
   "type": "number",
-  "title": { "en": "Current limit" },
-  "units": { "en": "A" },
+  "title": {
+    "en": "Current limit"
+  },
+  "units": {
+    "en": "A"
+  },
   "decimals": 0,
   "getable": true,
-  "setable": false,
-  "uiComponent": "sensor",
+  "setable": true,
+  "uiComponent": "slider",
   "icon": "/assets/capability_limit.svg",
-  "insights": false
+  "insights": true,
+  "min": 6,
+  "max": 16,
+  "step": 1
 }

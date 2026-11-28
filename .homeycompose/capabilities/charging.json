@@ -1,11 +1,18 @@
 {
   "type": "boolean",
-  "title": { "en": "Charging" },
+  "title": {
+    "en": "Charging"
+  },
   "getable": true,
-  "setable": false,
-  "uiComponent": "sensor",
+  "setable": true,
+  "uiComponent": "toggle",
   "icon": "/assets/capability_charging.svg",
   "insights": true,
-  "insightsTitleTrue": { "en": "Charging started" },
-  "insightsTitleFalse": { "en": "Charging stopped" }
+  "insightsTitleTrue": {
+    "en": "Charging started"
+  },
+  "insightsTitleFalse": {
+    "en": "Charging stopped"
+  },
+  "uiQuickAction": false
 }

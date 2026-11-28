@@ -1,6 +1,6 @@
 # PowerPulse for EcoFlow — Homey app
 
-Unofficial [Homey](https://homey.app) app for the **EcoFlow PowerPulse (v1)** EV charger. Read-only.
+Unofficial [Homey](https://homey.app) app for the **EcoFlow PowerPulse (v1)** EV charger.
 
 > Not made by, endorsed by or affiliated with EcoFlow.
 
@@ -12,6 +12,9 @@ Unofficial [Homey](https://homey.app) app for the **EcoFlow PowerPulse (v1)** EV
 - Flow cards
   - Triggers: **Charging started**, **Charging stopped** (tokens: session energy, session cost)
   - Conditions: **Is charging**, **Car is connected**
+  - Actions: **Start charging**, **Stop charging**, **Set charging current** (6–16 A),
+    **Charge at full speed**, **Turn plug & charge on/off**, **Turn indicator light on/off**
+- Device controls: charging on/off, charging mode, current limit slider, plug & charge, indicator light
 
 ## How it works
 
@@ -33,10 +36,27 @@ PowerPulse v1 reports are plain JSON:
 | | `chargingVoltage` | 0.1 V |
 | | `totalCharge` | Wh, current session |
 | | `chargeBill`, `monetaryUnit` | session cost |
-| `cpStaRpt` | `status` | 1 = no car, 3 = charging, 5 = car connected, not charging |
+| `cpStaRpt` | `status` | 1 = no car, 3 = charging, 5 = car connected, not charging, 6 = finishing |
 | `cpChargingParameterRpt` | `evConnectStatus` | 1 = car connected |
 | | `temperature` | 0.1 °C |
 | `cpChargingModeRpt` | `chgCurrent` | current limit, A |
+
+Commands are published to `/app/<userId>/<sn>/thing/property/set` (reply on `set_reply`, matched by `id`):
+
+```json
+{"id": "<random>", "version": "1.0", "from": "Android", "operateType": "OCPP", "moduleType": 0, "isMatter": 0,
+ "params": {"action": "DataTransfer",
+            "pdata": {"vendorId": "EF-A", "messageId": "cpChargingModeCtrlInfo",
+                      "data": {"cmdMode": 1, "chargingMode": 1, "chgCurrent": 10}}}}
+```
+
+| Command | `action` | `pdata` |
+|---|---|---|
+| Charging mode / current | `DataTransfer` | `messageId: cpChargingModeCtrlInfo`, data `chargingMode` (0 = full, 1 = custom), `chgCurrent` (A) |
+| Plug & charge | `DataTransfer` | `messageId: pnpCtrlInfo`, data `enabled` 0/1 |
+| Indicator light | `DataTransfer` | `messageId: indicatorLightSwitchCtrlInfo`, data `enabled` 0/1 |
+| Start charging | `RemoteStartTransaction` | `connectorId`, `idTag` (timestamp + random) |
+| Stop charging | `RemoteStopTransaction` | `transactionId` (from `meterValuesRpt`) |
 
 This is an unofficial API and may change without notice.
 

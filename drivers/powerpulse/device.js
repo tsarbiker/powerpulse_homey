@@ -6,12 +6,20 @@ const SNAPSHOT_INTERVAL_MS = 5 * 60 * 1000;
 
 // cpStaRpt.status values seen so far (others are shown as "Status <n>")
 const STATUS_CHARGING = 3;
-const STATUS_KEYS = { 1: 'available', 3: 'charging', 5: 'connected' };
+const STATUS_KEYS = {
+  1: 'available', 3: 'charging', 5: 'connected', 6: 'finishing',
+};
+
+const MODE_FULL = 0; // full speed (charger maximum)
+const MODE_CUSTOM = 1; // custom current limit
+const MIN_CURRENT = 6;
+const MAX_CURRENT = 16;
 
 class PowerPulseDevice extends Homey.Device {
 
   async onInit() {
     this.sn = this.getData().id;
+    await this._migrateCapabilities();
     const charging = this.getCapabilityValue('charging');
     this._charging = typeof charging === 'boolean' ? charging : null;
 
@@ -30,10 +38,23 @@ class PowerPulseDevice extends Homey.Device {
     this._onOffline = () => this.setUnavailable(this.homey.__('device.offline')).catch(this.error);
     this._onLoginFailed = (err) => this.setUnavailable(this.homey.__('device.login_failed', { message: err.message })).catch(this.error);
 
+    this.registerCapabilityListener('charging', (value) => this.setCharging(value));
+    this.registerCapabilityListener('charge_current_limit', (value) => this.setCurrentLimit(value));
+    this.registerCapabilityListener('charging_mode', (value) => this.setChargingMode(value));
+    this.registerCapabilityListener('indicator_light', (value) => this.setIndicatorLight(value));
+    this.registerCapabilityListener('plug_and_charge', (value) => this.setPlugAndCharge(value));
+
     this._attach();
     this._snapshotTimer = this.homey.setInterval(() => {
       if (this.conn) this.conn.requestSnapshot(this.sn);
     }, SNAPSHOT_INTERVAL_MS);
+  }
+
+  /** Devices paired with v1.0.0 lack the control capabilities. */
+  async _migrateCapabilities() {
+    for (const cap of ['charging_mode', 'indicator_light', 'plug_and_charge']) {
+      if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
+    }
   }
 
   _attach() {
@@ -65,6 +86,54 @@ class PowerPulseDevice extends Homey.Device {
     this._attach();
   }
 
+  // ------------------------------------------------------------------ controls
+
+  _requireConnection() {
+    if (!this.conn) throw new Error(this.homey.__('device.offline'));
+    return this.conn;
+  }
+
+  async setCharging(on) {
+    const conn = this._requireConnection();
+    if (on) {
+      if (this.getCapabilityValue('ev_connected') === false) throw new Error(this.homey.__('control.no_car'));
+      const rand = 100 + Math.floor(Math.random() * 900);
+      await conn.sendCommand(this.sn, 'RemoteStartTransaction', {
+        connectorId: this._connectorId || 1,
+        idTag: `${Date.now()}${rand}`,
+      });
+    } else {
+      await conn.sendCommand(this.sn, 'RemoteStopTransaction', {
+        transactionId: this._transactionId || 1,
+      });
+    }
+  }
+
+  async setCurrentLimit(amps) {
+    const value = Math.round(Math.min(MAX_CURRENT, Math.max(MIN_CURRENT, Number(amps))));
+    await this._requireConnection().sendDataTransfer(this.sn, 'cpChargingModeCtrlInfo', {
+      chargingMode: MODE_CUSTOM, chgCurrent: value,
+    });
+  }
+
+  async setChargingMode(mode) {
+    const custom = mode === 'custom';
+    const current = custom ? (this.getCapabilityValue('charge_current_limit') || MAX_CURRENT) : MAX_CURRENT;
+    await this._requireConnection().sendDataTransfer(this.sn, 'cpChargingModeCtrlInfo', {
+      chargingMode: custom ? MODE_CUSTOM : MODE_FULL, chgCurrent: current,
+    });
+  }
+
+  async setIndicatorLight(on) {
+    await this._requireConnection().sendDataTransfer(this.sn, 'indicatorLightSwitchCtrlInfo', { enabled: on ? 1 : 0 });
+  }
+
+  async setPlugAndCharge(on) {
+    await this._requireConnection().sendDataTransfer(this.sn, 'pnpCtrlInfo', { enabled: on ? 1 : 0 });
+  }
+
+  // ------------------------------------------------------------------ reports
+
   async _set(capability, value) {
     if (value === undefined || value === null || Number.isNaN(value)) return;
     if (!this.hasCapability(capability)) return;
@@ -74,6 +143,7 @@ class PowerPulseDevice extends Homey.Device {
   async _handleReport(name, p) {
     switch (name) {
       case 'meterValuesRpt': {
+        if (p.transactionId) this._transactionId = p.transactionId;
         // When not charging the meter may still hold the last readings: keep power at 0 then.
         if (this._charging !== false) {
           await this._set('measure_power', num(p.chargingPower));
@@ -82,13 +152,17 @@ class PowerPulseDevice extends Homey.Device {
         await this._set('measure_voltage', scale(p.chargingVoltage, 10));
         await this._set('session_energy', scale(p.totalCharge, 1000));
         await this._set('session_cost', num(p.chargeBill));
-        if (p.monetaryUnit && p.monetaryUnit !== this.getStoreValue('currency')) {
-          await this.setStoreValue('currency', p.monetaryUnit);
-          await this.setCapabilityOptions('session_cost', { units: { en: p.monetaryUnit } }).catch(this.error);
-        }
+        await this._setCurrency(p.monetaryUnit);
         break;
       }
+      case 'cpChargingSummaryDataRpt':
+        // Sent when a session ends, just before the status changes.
+        await this._set('session_energy', scale(p.capacity, 1000));
+        await this._set('session_cost', num(p.chargeBill));
+        await this._setCurrency(p.monetaryUnit);
+        break;
       case 'cpStaRpt': {
+        if (p.connectorId) this._connectorId = p.connectorId;
         const status = num(p.status);
         if (status === undefined) break;
         this._gotStatus = true;
@@ -102,11 +176,24 @@ class PowerPulseDevice extends Homey.Device {
         await this._set('measure_temperature', scale(p.temperature, 10));
         break;
       case 'cpChargingModeRpt':
+        if (p.chargingMode !== undefined) await this._set('charging_mode', p.chargingMode === MODE_CUSTOM ? 'custom' : 'full');
         await this._set('charge_current_limit', num(p.chgCurrent));
+        break;
+      case 'indicatorLightSwitchRpt':
+        if (p.enabled !== undefined) await this._set('indicator_light', p.enabled === 1);
+        break;
+      case 'pnpSwitchRpt':
+        if (p.enabled !== undefined) await this._set('plug_and_charge', p.enabled === 1);
         break;
       default:
         break;
     }
+  }
+
+  async _setCurrency(unit) {
+    if (!unit || unit === this.getStoreValue('currency')) return;
+    await this.setStoreValue('currency', unit);
+    await this.setCapabilityOptions('session_cost', { units: { en: unit } }).catch(this.error);
   }
 
   async _setCharging(charging) {

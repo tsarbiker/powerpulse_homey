@@ -1,0 +1,24 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Charging mode"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "values": [
+    {
+      "id": "full",
+      "title": {
+        "en": "Full speed"
+      }
+    },
+    {
+      "id": "custom",
+      "title": {
+        "en": "Custom current"
+      }
+    }
+  ],
+  "icon": "/assets/capability_limit.svg"
+}

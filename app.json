@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "be.tsarbiker.powerpulse",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "compatibility": ">=8.0.0",
   "sdk": 3,
   "platforms": [
@@ -126,6 +126,159 @@
           }
         ]
       }
+    ],
+    "actions": [
+      {
+        "id": "start_charging",
+        "title": {
+          "en": "Start charging"
+        },
+        "hint": {
+          "en": "A car must be connected."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=powerpulse"
+          }
+        ]
+      },
+      {
+        "id": "stop_charging",
+        "title": {
+          "en": "Stop charging"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=powerpulse"
+          }
+        ]
+      },
+      {
+        "id": "set_current_limit",
+        "title": {
+          "en": "Set charging current"
+        },
+        "titleFormatted": {
+          "en": "Set charging current to [[current]] A"
+        },
+        "hint": {
+          "en": "Switches to custom current mode with this limit (6–16 A)."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=powerpulse"
+          },
+          {
+            "type": "number",
+            "name": "current",
+            "title": {
+              "en": "Current (A)"
+            },
+            "min": 6,
+            "max": 16,
+            "step": 1,
+            "placeholder": {
+              "en": "10"
+            }
+          }
+        ]
+      },
+      {
+        "id": "set_full_speed",
+        "title": {
+          "en": "Charge at full speed"
+        },
+        "hint": {
+          "en": "Switches to full speed mode (charger maximum)."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=powerpulse"
+          }
+        ]
+      },
+      {
+        "id": "set_plug_and_charge",
+        "title": {
+          "en": "Turn plug & charge on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn plug & charge [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=powerpulse"
+          },
+          {
+            "type": "dropdown",
+            "name": "state",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "title": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_indicator_light",
+        "title": {
+          "en": "Turn indicator light on or off"
+        },
+        "titleFormatted": {
+          "en": "Turn indicator light [[state]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=powerpulse"
+          },
+          {
+            "type": "dropdown",
+            "name": "state",
+            "title": {
+              "en": "State"
+            },
+            "values": [
+              {
+                "id": "on",
+                "title": {
+                  "en": "On"
+                }
+              },
+              {
+                "id": "off",
+                "title": {
+                  "en": "Off"
+                }
+              }
+            ]
+          }
+        ]
+      }
     ]
   },
   "drivers": [
@@ -135,16 +288,19 @@
       },
       "class": "other",
       "capabilities": [
-        "charger_status",
         "charging",
+        "charger_status",
         "ev_connected",
+        "charging_mode",
+        "charge_current_limit",
         "measure_power",
         "measure_current",
         "measure_voltage",
         "session_energy",
         "session_cost",
-        "charge_current_limit",
-        "measure_temperature"
+        "measure_temperature",
+        "plug_and_charge",
+        "indicator_light"
       ],
       "capabilitiesOptions": {
         "measure_temperature": {
@@ -226,10 +382,13 @@
       },
       "decimals": 0,
       "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
+      "setable": true,
+      "uiComponent": "slider",
       "icon": "/assets/capability_limit.svg",
-      "insights": false
+      "insights": true,
+      "min": 6,
+      "max": 16,
+      "step": 1
     },
     "charger_status": {
       "type": "string",
@@ -248,8 +407,8 @@
         "en": "Charging"
       },
       "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
+      "setable": true,
+      "uiComponent": "toggle",
       "icon": "/assets/capability_charging.svg",
       "insights": true,
       "insightsTitleTrue": {
@@ -257,7 +416,32 @@
       },
       "insightsTitleFalse": {
         "en": "Charging stopped"
-      }
+      },
+      "uiQuickAction": false
+    },
+    "charging_mode": {
+      "type": "enum",
+      "title": {
+        "en": "Charging mode"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "full",
+          "title": {
+            "en": "Full speed"
+          }
+        },
+        {
+          "id": "custom",
+          "title": {
+            "en": "Custom current"
+          }
+        }
+      ],
+      "icon": "/assets/capability_limit.svg"
     },
     "ev_connected": {
       "type": "boolean",
@@ -275,6 +459,30 @@
       "insightsTitleFalse": {
         "en": "Car disconnected"
       }
+    },
+    "indicator_light": {
+      "type": "boolean",
+      "title": {
+        "en": "Indicator light"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "uiQuickAction": false,
+      "insights": false,
+      "icon": "/assets/capability_light.svg"
+    },
+    "plug_and_charge": {
+      "type": "boolean",
+      "title": {
+        "en": "Plug & charge"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle",
+      "uiQuickAction": false,
+      "insights": false,
+      "icon": "/assets/capability_plug.svg"
     },
     "session_cost": {
       "type": "number",

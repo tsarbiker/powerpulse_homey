@@ -2,29 +2,176 @@
   "triggers": [
     {
       "id": "charging_started",
-      "title": { "en": "Charging started" },
-      "hint": { "en": "The charger started delivering power to the car." }
+      "title": {
+        "en": "Charging started"
+      },
+      "hint": {
+        "en": "The charger started delivering power to the car."
+      }
     },
     {
       "id": "charging_stopped",
-      "title": { "en": "Charging stopped" },
-      "hint": { "en": "The charger stopped delivering power (car full, paused or unplugged)." },
+      "title": {
+        "en": "Charging stopped"
+      },
+      "hint": {
+        "en": "The charger stopped delivering power (car full, paused or unplugged)."
+      },
       "tokens": [
-        { "name": "session_energy", "type": "number", "title": { "en": "Session energy (kWh)" }, "example": 12.5 },
-        { "name": "session_cost", "type": "number", "title": { "en": "Session cost" }, "example": 2.25 }
+        {
+          "name": "session_energy",
+          "type": "number",
+          "title": {
+            "en": "Session energy (kWh)"
+          },
+          "example": 12.5
+        },
+        {
+          "name": "session_cost",
+          "type": "number",
+          "title": {
+            "en": "Session cost"
+          },
+          "example": 2.25
+        }
       ]
     }
   ],
   "conditions": [
     {
       "id": "is_charging",
-      "title": { "en": "Is charging" },
-      "titleFormatted": { "en": "Is !{{|not}} charging" }
+      "title": {
+        "en": "Is charging"
+      },
+      "titleFormatted": {
+        "en": "Is !{{|not}} charging"
+      }
     },
     {
       "id": "car_connected",
-      "title": { "en": "Car is connected" },
-      "titleFormatted": { "en": "Car is !{{|not}} connected" }
+      "title": {
+        "en": "Car is connected"
+      },
+      "titleFormatted": {
+        "en": "Car is !{{|not}} connected"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "start_charging",
+      "title": {
+        "en": "Start charging"
+      },
+      "hint": {
+        "en": "A car must be connected."
+      }
+    },
+    {
+      "id": "stop_charging",
+      "title": {
+        "en": "Stop charging"
+      }
+    },
+    {
+      "id": "set_current_limit",
+      "title": {
+        "en": "Set charging current"
+      },
+      "titleFormatted": {
+        "en": "Set charging current to [[current]] A"
+      },
+      "hint": {
+        "en": "Switches to custom current mode with this limit (6–16 A)."
+      },
+      "args": [
+        {
+          "type": "number",
+          "name": "current",
+          "title": {
+            "en": "Current (A)"
+          },
+          "min": 6,
+          "max": 16,
+          "step": 1,
+          "placeholder": {
+            "en": "10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "set_full_speed",
+      "title": {
+        "en": "Charge at full speed"
+      },
+      "hint": {
+        "en": "Switches to full speed mode (charger maximum)."
+      }
+    },
+    {
+      "id": "set_plug_and_charge",
+      "title": {
+        "en": "Turn plug & charge on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn plug & charge [[state]]"
+      },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "state",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "title": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "title": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "set_indicator_light",
+      "title": {
+        "en": "Turn indicator light on or off"
+      },
+      "titleFormatted": {
+        "en": "Turn indicator light [[state]]"
+      },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "state",
+          "title": {
+            "en": "State"
+          },
+          "values": [
+            {
+              "id": "on",
+              "title": {
+                "en": "On"
+              }
+            },
+            {
+              "id": "off",
+              "title": {
+                "en": "Off"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
