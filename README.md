@@ -1,9 +1,10 @@
 # PowerPulse Gen 1 for EcoFlow — Homey app
 
 Unofficial [Homey](https://homey.app) app for the original **EcoFlow PowerPulse (Gen 1)** EV charger.
-Not compatible with PowerPulse 2 / 2X (different, protobuf-based protocol).
+Not compatible with PowerPulse 2 / 2X.
 
-> Not made by, endorsed by or affiliated with EcoFlow.
+> Not made by, endorsed by or affiliated with EcoFlow. "EcoFlow" and "PowerPulse" are trademarks of
+> their respective owner and are used only to describe which device this app works with.
 
 ## Features
 
@@ -17,55 +18,26 @@ Not compatible with PowerPulse 2 / 2X (different, protobuf-based protocol).
     **Charge at full speed**, **Turn plug & charge on/off**, **Turn indicator light on/off**
 - Device controls: charging on/off, charging mode, current limit slider, plug & charge, indicator light
 
-## How it works
+The app connects to the EcoFlow cloud with your EcoFlow app account, the same way the EcoFlow app does.
 
-The EcoFlow Developer API (IoT Open Platform) refuses PowerPulse devices (error `1006`),
-so this app uses the same cloud channel as the EcoFlow mobile app:
+## Disclaimer
 
-1. `POST /auth/login` (app account) → token + user id
-2. `GET /iot-service/user/device` → bound devices (PowerPulse = `productType` 90)
-3. `GET /iot-auth/app/certification` → MQTT credentials
-4. MQTT (TLS) subscribe `/app/device/property/<sn>`; request a full snapshot by publishing
-   `latestQuotas` to `/app/<userId>/<sn>/thing/property/get`
+This app is provided "as is", without warranty of any kind (see [LICENSE](LICENSE)). Use it at your own risk.
 
-PowerPulse v1 reports are plain JSON:
+- It relies on EcoFlow's cloud service, which is not officially available to third-party apps.
+  EcoFlow can change or block it at any time, and the app may then stop working without notice.
+- The app can start and stop charging and change the charging current. Do not rely on it as the
+  only way to make sure your car is charged; check your charger in the EcoFlow app when it matters.
+- The author is not responsible for any damage, cost, missed charging, or consequences for your
+  EcoFlow account resulting from the use of this app.
 
-| Report | Field | Unit / meaning |
-|---|---|---|
-| `meterValuesRpt` | `chargingPower` | W |
-| | `chargingCurrent` | A |
-| | `chargingVoltage` | 0.1 V |
-| | `totalCharge` | Wh, current session |
-| | `chargeBill`, `monetaryUnit` | session cost |
-| `cpStaRpt` | `status` | 1 = no car, 3 = charging, 5 = car connected, not charging, 6 = finishing |
-| `cpChargingParameterRpt` | `evConnectStatus` | 1 = car connected |
-| | `temperature` | 0.1 °C |
-| `cpChargingModeRpt` | `chgCurrent` | current limit, A |
+## Privacy
 
-Commands are published to `/app/<userId>/<sn>/thing/property/set` (reply on `set_reply`, matched by `id`):
-
-```json
-{"id": "<random>", "version": "1.0", "from": "Android", "operateType": "OCPP", "moduleType": 0, "isMatter": 0,
- "params": {"action": "DataTransfer",
-            "pdata": {"vendorId": "EF-A", "messageId": "cpChargingModeCtrlInfo",
-                      "data": {"cmdMode": 1, "chargingMode": 1, "chgCurrent": 10}}}}
-```
-
-| Command | `action` | `pdata` |
-|---|---|---|
-| Charging mode / current | `DataTransfer` | `messageId: cpChargingModeCtrlInfo`, data `chargingMode` (0 = full, 1 = custom), `chgCurrent` (A) |
-| Plug & charge | `DataTransfer` | `messageId: pnpCtrlInfo`, data `enabled` 0/1 |
-| Indicator light | `DataTransfer` | `messageId: indicatorLightSwitchCtrlInfo`, data `enabled` 0/1 |
-| Start charging | `RemoteStartTransaction` | `connectorId`, `idTag` (timestamp + random) |
-| Stop charging | `RemoteStopTransaction` | `transactionId` (from `meterValuesRpt`) |
-
-This is an unofficial API and may change without notice.
-
-## OCPP
-
-Internally the PowerPulse Gen 1 speaks OCPP 1.6 to EcoFlow's own cloud (BootNotification, status,
-MeterValues, Start/StopTransaction, DataTransfer with vendorId `EF-A`), but unlike the PowerPulse 2
-it offers no setting to connect to a third-party OCPP backend.
+- Your EcoFlow e-mail address and password are stored **only on your own Homey**, and are sent
+  **only to EcoFlow's servers** to log in, exactly like the EcoFlow app does.
+- Charger data is received from EcoFlow's servers and stays on your Homey.
+- The author does not run any server and does not receive, collect or share any of your data.
+- Removing the app or its devices from Homey deletes the stored credentials.
 
 ## Images
 
