@@ -1,4 +1,4 @@
-# PowerPulse Gen 1 for EcoFlow — Homey app
+# PowerPulse Gen1 EcoFlow — Homey app
 
 Unofficial [Homey](https://homey.app) app for the original **EcoFlow PowerPulse (Gen 1)** EV charger.
 Not compatible with PowerPulse 2 / 2X.
