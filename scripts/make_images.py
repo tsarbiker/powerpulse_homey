@@ -199,36 +199,40 @@ def draw_charger(img, cx, top, height):
     stroke(d, bezier((hc, pb + u * 0.03), (hc, Y(0.93)), (hc - u * 0.02, Y(0.975)), (X(-0.06), Y(0.998))), cw, CAB)
 
 
-def pulse_line(img, x0, x1, y, amp, width, color, beats=((0.35, 0.045, 1.0), (0.68, 0.035, 0.55))):
-    d = ImageDraw.Draw(img)
+def sine_points(W, y, amp, cycles=5.5, n=8000):
+    """AC sine wave across the full width, calmer behind the (centred) charger."""
     pts = []
-    n = 8000
     for i in range(n + 1):
         t = i / n
-        x = x0 + (x1 - x0) * t
-        # flat - beat - flat - smaller beat - flat
-        def beat(c, s, a):
-            return a * math.exp(-((t - c) / s) ** 2) * math.sin((t - c) / s * 3.2)
-        yv = y - amp * sum(beat(c, sw, a) for c, sw, a in beats)
-        pts.append((x, yv))
-    stroke(d, pts, width, color)
+        env = 0.25 + 0.75 * min(1, abs(t - 0.5) * 3.0)
+        pts.append((W * t, y - amp * env * math.sin(t * 2 * math.pi * cycles)))
+    return pts
+
+
+def stroke_dense(d, pts, width, color):
+    """Stroke a polyline with overlapping circles (smooth at any steepness)."""
+    r = width / 2
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        steps = max(1, int(math.hypot(x1 - x0, y1 - y0) / (r * 0.5)))
+        for k in range(steps):
+            x, y = x0 + (x1 - x0) * k / steps, y0 + (y1 - y0) * k / steps
+            d.ellipse([x - r, y - r, x + r, y + r], fill=color)
 
 
 def app_image(w, h, path):
     """Charger centred (Homey crops the middle of this image for the app page banner),
-    with the pulse line running across the full width behind it."""
+    with a glowing AC sine wave running across the full width behind it."""
     W, H = w * SS, h * SS
     img = vertical_gradient((W, H), BRAND, BRAND_DARK).convert("RGBA")
     light = Image.new("L", (W, H), 0)
     ImageDraw.Draw(light).ellipse([W * 0.2, -H * 0.3, W * 0.8, H * 0.8], fill=55)
     light = light.filter(ImageFilter.GaussianBlur(W * 0.08))
     img.paste(Image.new("RGBA", (W, H), (255, 255, 255, 255)), (0, 0), light)
-    beats = ((0.13, 0.022, 0.6), (0.22, 0.03, 1.0), (0.78, 0.03, 1.0), (0.87, 0.022, 0.6))
-    y = H * 0.42
+    pts = sine_points(W, H * 0.42, H * 0.2)
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    pulse_line(glow, 0, W, y, H * 0.2, int(H * 0.03), LED + (255,), beats)
+    stroke_dense(ImageDraw.Draw(glow), pts, H * 0.03, LED + (255,))
     img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(H * 0.018)))
-    pulse_line(img, 0, W, y, H * 0.2, int(H * 0.014), (190, 255, 230, 255), beats)
+    stroke_dense(ImageDraw.Draw(img), pts, H * 0.012, (200, 255, 235, 255))
     draw_charger(img, W * 0.5, H * 0.06, H * 0.88)
     img.convert("RGB").resize((w, h), Image.LANCZOS).save(path, optimize=True)
 

@@ -1,6 +1,6 @@
 {
   "id": "be.tsarbiker.powerpulse",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "compatibility": ">=8.0.0",
   "sdk": 3,
   "platforms": [

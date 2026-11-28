@@ -16,5 +16,8 @@
   },
   "1.1.4": {
     "en": "App image with the charger centred, so it shows correctly on the app page."
+  },
+  "1.1.5": {
+    "en": "App image with an electric (AC sine wave) line."
   }
 }
