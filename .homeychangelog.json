@@ -1,35 +1,5 @@
 {
-  "1.0.0": {
-    "en": "First release: live charging data and charging started/stopped flows."
-  },
-  "1.1.0": {
-    "en": "Controls: start/stop charging, charging current, full speed, plug & charge and indicator light, from the device and from flows. 'Finishing' status. New name and images."
-  },
-  "1.1.1": {
-    "en": "New images showing the PowerPulse Gen 1 with its cable holder."
-  },
-  "1.1.2": {
-    "en": "More accurate images of the PowerPulse Gen 1, its cable holder and cable."
-  },
-  "1.1.3": {
-    "en": "New icon matching the PowerPulse Gen 1 and its cable holder."
-  },
-  "1.1.4": {
-    "en": "App image with the charger centred, so it shows correctly on the app page."
-  },
-  "1.1.5": {
-    "en": "App image with an electric (AC sine wave) line."
-  },
-  "1.1.6": {
-    "en": "Cleaner app image."
-  },
-  "1.1.7": {
-    "en": "New dark slate colour for the app image and icon background."
-  },
-  "1.1.8": {
-    "en": "New app image and icon."
-  },
   "1.1.9": {
-    "en": "New app image, icon and device image."
+    "en": "First release: live charging data, charging started and stopped flows, and charger controls."
   }
 }
