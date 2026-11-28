@@ -13,5 +13,8 @@
   },
   "1.1.3": {
     "en": "New icon matching the PowerPulse Gen 1 and its cable holder."
+  },
+  "1.1.4": {
+    "en": "App image with the charger centred, so it shows correctly on the app page."
   }
 }

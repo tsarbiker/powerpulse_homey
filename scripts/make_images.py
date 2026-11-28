@@ -199,34 +199,37 @@ def draw_charger(img, cx, top, height):
     stroke(d, bezier((hc, pb + u * 0.03), (hc, Y(0.93)), (hc - u * 0.02, Y(0.975)), (X(-0.06), Y(0.998))), cw, CAB)
 
 
-def pulse_line(img, x0, x1, y, amp, width, color):
+def pulse_line(img, x0, x1, y, amp, width, color, beats=((0.35, 0.045, 1.0), (0.68, 0.035, 0.55))):
     d = ImageDraw.Draw(img)
     pts = []
-    n = 1600
+    n = 8000
     for i in range(n + 1):
         t = i / n
         x = x0 + (x1 - x0) * t
         # flat - beat - flat - smaller beat - flat
         def beat(c, s, a):
             return a * math.exp(-((t - c) / s) ** 2) * math.sin((t - c) / s * 3.2)
-        yv = y - amp * (beat(0.35, 0.045, 1.0) + beat(0.68, 0.035, 0.55))
+        yv = y - amp * sum(beat(c, sw, a) for c, sw, a in beats)
         pts.append((x, yv))
     stroke(d, pts, width, color)
 
 
 def app_image(w, h, path):
+    """Charger centred (Homey crops the middle of this image for the app page banner),
+    with the pulse line running across the full width behind it."""
     W, H = w * SS, h * SS
     img = vertical_gradient((W, H), BRAND, BRAND_DARK).convert("RGBA")
-    # subtle radial light
     light = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(light).ellipse([-W * 0.1, -H * 0.4, W * 0.7, H * 0.9], fill=60)
+    ImageDraw.Draw(light).ellipse([W * 0.2, -H * 0.3, W * 0.8, H * 0.8], fill=55)
     light = light.filter(ImageFilter.GaussianBlur(W * 0.08))
     img.paste(Image.new("RGBA", (W, H), (255, 255, 255, 255)), (0, 0), light)
+    beats = ((0.13, 0.022, 0.6), (0.22, 0.03, 1.0), (0.78, 0.03, 1.0), (0.87, 0.022, 0.6))
+    y = H * 0.42
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    pulse_line(glow, W * 0.50, W * 0.98, H * 0.52, H * 0.22, int(H * 0.035), LED + (255,))
-    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(H * 0.02)))
-    pulse_line(img, W * 0.50, W * 0.98, H * 0.52, H * 0.22, int(H * 0.018), (190, 255, 230, 255))
-    draw_charger(img, W * 0.27, H * 0.06, H * 0.88)
+    pulse_line(glow, 0, W, y, H * 0.2, int(H * 0.03), LED + (255,), beats)
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(H * 0.018)))
+    pulse_line(img, 0, W, y, H * 0.2, int(H * 0.014), (190, 255, 230, 255), beats)
+    draw_charger(img, W * 0.5, H * 0.06, H * 0.88)
     img.convert("RGB").resize((w, h), Image.LANCZOS).save(path, optimize=True)
 
 
