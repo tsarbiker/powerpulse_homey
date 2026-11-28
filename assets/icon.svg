@@ -1,32 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960">
-  <defs>
-    <mask id="behind" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="960">
-      <rect width="960" height="960" fill="#fff"/>
-      <g fill="#000" stroke="#000" stroke-width="28" stroke-linejoin="round">
-        <path d="M434 500 L440 494 H508 L514 500 L510 542 L500 568 H448 L438 542 Z"/>
-        <path d="M451 579 L446 588 L447 610 L453 632 L457 667 L460 711 L462 742 L465 755 H483 L486 742 L488 711 L491 667 L495 632 L501 610 L502 588 L497 579 Z"/>
-      </g>
-    </mask>
-  </defs>
-  <!-- wallbox: outlined silver front, solid band with light window -->
-  <rect x="408" y="55" width="126" height="236" rx="10" fill="none" stroke="#000" stroke-width="30"/>
-  <path fill="#000" fill-rule="evenodd" d="M393 225 H547 V292 Q547 304 535 304 H405 Q393 304 393 292 Z M444 231 H496 Q500 231 500 235 Q500 239 496 239 H444 Q440 239 440 235 Q440 231 444 231 Z"/>
-  <!-- glands, pigtail with cap -->
-  <rect x="421" y="300" width="28" height="36" rx="5" fill="#000"/>
-  <rect x="500" y="300" width="28" height="36" rx="5" fill="#000"/>
-  <path d="M435 336 V392" stroke="#000" stroke-width="18" stroke-linecap="round"/>
-  <circle cx="435" cy="405" r="20" fill="#000"/>
-  <!-- cable loops + back plate, cut away around the cover and plug -->
-  <g mask="url(#behind)">
-    <path d="M514 336 C514 440 557 494 602 538" fill="none" stroke="#000" stroke-width="24" stroke-linecap="round"/>
-    <ellipse cx="466" cy="702" rx="204" ry="220" fill="none" stroke="#000" stroke-width="26"/>
-    <ellipse cx="472" cy="698" rx="174" ry="200" fill="none" stroke="#000" stroke-width="20"/>
-    <rect x="426" y="522" width="96" height="116" rx="10" fill="#000"/>
+  <!-- Type 2 (IEC 62196) plug face: circle with a flat top, 7 contacts -->
+  <path d="M200.5 210 H759.5 A410 410 0 1 1 200.5 210 Z" fill="none" stroke="#000" stroke-width="44" stroke-linejoin="round"/>
+  <g fill="none" stroke="#000" stroke-width="34">
+    <circle cx="380" cy="322" r="40"/>
+    <circle cx="580" cy="322" r="40"/>
+    <circle cx="270" cy="505" r="68"/>
+    <circle cx="480" cy="505" r="68"/>
+    <circle cx="690" cy="505" r="68"/>
+    <circle cx="372" cy="705" r="68"/>
+    <circle cx="588" cy="705" r="68"/>
   </g>
-  <!-- holster cover (cup shape) -->
-  <path fill="#000" d="M434 500 L440 494 H508 L514 500 L510 542 L500 568 H448 L438 542 Z"/>
-  <!-- docked Type 2 plug, strain relief and cable -->
-  <path fill="#000" d="M451 579 L446 588 L447 610 L453 632 L457 667 L460 711 L462 742 L465 755 H483 L486 742 L488 711 L491 667 L495 632 L501 610 L502 588 L497 579 Z"/>
-  <rect x="466" y="753" width="16" height="26" rx="5" fill="#000"/>
-  <path d="M474 779 C474 830 456 872 414 920" fill="none" stroke="#000" stroke-width="22" stroke-linecap="round"/>
 </svg>

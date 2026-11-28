@@ -1,11 +1,3 @@
-Follow your EcoFlow PowerPulse (Gen 1) EV charger live in Homey: charging power, current, voltage, energy and cost of the current session, charger temperature and status.
+Keep an eye on your EcoFlow PowerPulse charger and take control of how your car charges. See how much power goes into your car and what each session costs, start or stop charging and change the charging current from the device or in your Flows, for example to get a message when the car is done or to charge when you have solar power to spare.
 
-Control the charger from Homey: start and stop charging, set the charging current (6–16 A) or full speed, and turn plug & charge and the indicator light on or off, from the device page or from flows.
-
-Use the "Charging started" and "Charging stopped" flow cards to get notified or to automate other devices, for example to send a notification with the energy charged when a session ends.
-
-Log in with the e-mail address and password of your EcoFlow app account. Works with the original PowerPulse (Gen 1). Not compatible with PowerPulse 2 / 2X.
-
-Privacy: your EcoFlow e-mail address and password are stored only on your Homey and are sent only to EcoFlow's servers to log in, like the EcoFlow app does. The developer runs no server and receives no data.
-
-Disclaimer: this is an unofficial community app, not made by, endorsed by or affiliated with EcoFlow. It uses EcoFlow's cloud service, which EcoFlow can change at any time, so the app may stop working without notice. It is provided as is, without warranty; use it at your own risk and do not rely on it as the only way to make sure your car is charged.
+Log in with your EcoFlow app account; your login stays on your Homey and is only sent to EcoFlow. Works with the original PowerPulse (Gen 1), not with PowerPulse 2 or 2X. This is an unofficial community app that is not affiliated with EcoFlow. It relies on the EcoFlow cloud and may stop working if EcoFlow changes it, so use it at your own risk.

@@ -11,7 +11,7 @@
     "en": "PowerPulse Gen1 EcoFlow"
   },
   "description": {
-    "en": "Follow and control your EV charging in Homey"
+    "en": "Your EV charging, live and in your control"
   },
   "category": [
     "energy"
@@ -73,7 +73,7 @@
             "name": "session_energy",
             "type": "number",
             "title": {
-              "en": "Session energy (kWh)"
+              "en": "Session energy in kWh"
             },
             "example": 12.5
           },
@@ -180,7 +180,7 @@
             "type": "number",
             "name": "current",
             "title": {
-              "en": "Current (A)"
+              "en": "Current in amps"
             },
             "min": 6,
             "max": 16,
