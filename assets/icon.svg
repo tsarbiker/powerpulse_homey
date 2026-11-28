@@ -1,13 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960">
-  <!-- Type 2 (IEC 62196) plug face: circle with a flat top, 7 contacts -->
-  <path d="M200.5 210 H759.5 A410 410 0 1 1 200.5 210 Z" fill="none" stroke="#000" stroke-width="44" stroke-linejoin="round"/>
-  <g fill="none" stroke="#000" stroke-width="34">
-    <circle cx="380" cy="322" r="40"/>
-    <circle cx="580" cy="322" r="40"/>
-    <circle cx="270" cy="505" r="68"/>
-    <circle cx="480" cy="505" r="68"/>
-    <circle cx="690" cy="505" r="68"/>
-    <circle cx="372" cy="705" r="68"/>
-    <circle cx="588" cy="705" r="68"/>
+  <defs>
+    <mask id="ribs" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="960">
+      <rect width="960" height="960" fill="#fff"/>
+      <g stroke="#000" stroke-width="9">
+        <path d="M378 712 V748 M394 712 V748 M410 712 V748"/>
+        <path d="M570 712 V748 M586 712 V748 M602 712 V748"/>
+      </g>
+    </mask>
+  </defs>
+  <!-- housing: outlined front, solid bottom band with light window under the lip -->
+  <rect x="312" y="60" width="336" height="620" rx="20" fill="none" stroke="#000" stroke-width="40"/>
+  <path fill="#000" fill-rule="evenodd" d="M292 492 H668 V680 Q668 700 648 700 H312 Q292 700 292 680 Z M412 512 H548 Q558 512 558 522 Q558 532 548 532 H412 Q402 532 402 522 Q402 512 412 512 Z"/>
+  <!-- subtle front detail: top bevel line -->
+  <path d="M352 120 H608" stroke="#000" stroke-width="14" stroke-linecap="round"/>
+  <!-- ribbed cable glands -->
+  <g fill="#000" mask="url(#ribs)">
+    <rect x="364" y="696" width="60" height="58" rx="8"/>
+    <rect x="556" y="696" width="60" height="58" rx="8"/>
   </g>
+  <rect x="375" y="750" width="38" height="34" rx="6" fill="#000"/>
+  <rect x="567" y="750" width="38" height="34" rx="6" fill="#000"/>
+  <!-- short pigtail with round cap (left), main cable (right) -->
+  <path d="M394 784 V842" stroke="#000" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="394" cy="872" r="34" fill="#000"/>
+  <path d="M586 784 C586 852 598 892 640 928" fill="none" stroke="#000" stroke-width="32" stroke-linecap="round"/>
 </svg>
