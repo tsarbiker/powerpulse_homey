@@ -25,5 +25,11 @@
   },
   "1.1.7": {
     "en": "New dark slate colour for the app image and icon background."
+  },
+  "1.1.8": {
+    "en": "New app image and icon."
+  },
+  "1.1.9": {
+    "en": "New app image, icon and device image."
   }
 }
