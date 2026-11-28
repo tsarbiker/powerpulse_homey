@@ -19,8 +19,9 @@ PANEL_EDGE = (52, 58, 66)
 LED = (40, 230, 170)
 CABLE = (36, 39, 45)
 CABLE_HI = (70, 75, 84)
-BRAND_DARK = (12, 64, 48)
-BRAND = (30, 127, 92)
+# background gradient: dark slate, top -> bottom (matches the EcoFlow app's device screen)
+BG_TOP = (51, 55, 63)
+BG_BOTTOM = (73, 77, 87)
 
 
 def lerp(a, b, t):
@@ -221,11 +222,11 @@ def stroke_dense(d, pts, width, color):
 
 def app_image(w, h, path):
     """Charger centred (Homey crops the middle of this image for the app page banner),
-    on the brand gradient."""
+    on a dark slate gradient."""
     W, H = w * SS, h * SS
-    img = vertical_gradient((W, H), BRAND, BRAND_DARK).convert("RGBA")
+    img = vertical_gradient((W, H), BG_TOP, BG_BOTTOM).convert("RGBA")
     light = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(light).ellipse([W * 0.2, -H * 0.3, W * 0.8, H * 0.8], fill=55)
+    ImageDraw.Draw(light).ellipse([W * 0.25, -H * 0.1, W * 0.75, H * 0.75], fill=22)
     light = light.filter(ImageFilter.GaussianBlur(W * 0.08))
     img.paste(Image.new("RGBA", (W, H), (255, 255, 255, 255)), (0, 0), light)
     draw_charger(img, W * 0.5, H * 0.06, H * 0.88)

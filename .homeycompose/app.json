@@ -1,6 +1,6 @@
 {
   "id": "be.tsarbiker.powerpulse",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "compatibility": ">=8.0.0",
   "sdk": 3,
   "platforms": [
@@ -26,7 +26,7 @@
       "wallbox"
     ]
   },
-  "brandColor": "#1E7F5C",
+  "brandColor": "#3D4149",
   "permissions": [],
   "images": {
     "small": "/assets/images/small.png",
