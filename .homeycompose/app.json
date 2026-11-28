@@ -1,0 +1,42 @@
+{
+  "id": "be.tsarbiker.powerpulse",
+  "version": "1.0.0",
+  "compatibility": ">=8.0.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "PowerPulse for EcoFlow"
+  },
+  "description": {
+    "en": "Follow your EV charging live in Homey"
+  },
+  "category": [
+    "energy"
+  ],
+  "tags": {
+    "en": [
+      "ecoflow",
+      "powerpulse",
+      "ev charger",
+      "wallbox",
+      "charging"
+    ]
+  },
+  "brandColor": "#1E7F5C",
+  "permissions": [],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Nicolas Remy"
+  },
+  "source": "https://github.com/tsarbiker/powerpulse_homey",
+  "bugs": {
+    "url": "https://github.com/tsarbiker/powerpulse_homey/issues"
+  },
+  "homepage": "https://github.com/tsarbiker/powerpulse_homey"
+}

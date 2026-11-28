@@ -1,0 +1,15 @@
+{
+  "name": "be.tsarbiker.powerpulse",
+  "version": "1.0.0",
+  "description": "Unofficial Homey app for EcoFlow PowerPulse EV chargers (read-only)",
+  "main": "app.js",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "mqtt": "^4.3.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tsarbiker/powerpulse_homey.git"
+  }
+}

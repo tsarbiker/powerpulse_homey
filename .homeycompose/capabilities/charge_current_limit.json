@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": { "en": "Current limit" },
+  "units": { "en": "A" },
+  "decimals": 0,
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capability_limit.svg",
+  "insights": false
+}

@@ -1,0 +1,11 @@
+{
+  "type": "boolean",
+  "title": { "en": "Car connected" },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capability_plug.svg",
+  "insights": true,
+  "insightsTitleTrue": { "en": "Car connected" },
+  "insightsTitleFalse": { "en": "Car disconnected" }
+}

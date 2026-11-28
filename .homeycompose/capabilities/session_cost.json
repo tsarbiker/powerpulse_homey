@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": { "en": "Session cost" },
+  "units": { "en": "€" },
+  "decimals": 2,
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capability_cost.svg",
+  "insights": true
+}

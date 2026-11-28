@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": { "en": "Session energy" },
+  "units": { "en": "kWh" },
+  "decimals": 2,
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capability_energy.svg",
+  "insights": true
+}

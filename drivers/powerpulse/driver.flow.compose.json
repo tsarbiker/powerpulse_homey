@@ -1,0 +1,30 @@
+{
+  "triggers": [
+    {
+      "id": "charging_started",
+      "title": { "en": "Charging started" },
+      "hint": { "en": "The charger started delivering power to the car." }
+    },
+    {
+      "id": "charging_stopped",
+      "title": { "en": "Charging stopped" },
+      "hint": { "en": "The charger stopped delivering power (car full, paused or unplugged)." },
+      "tokens": [
+        { "name": "session_energy", "type": "number", "title": { "en": "Session energy (kWh)" }, "example": 12.5 },
+        { "name": "session_cost", "type": "number", "title": { "en": "Session cost" }, "example": 2.25 }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "is_charging",
+      "title": { "en": "Is charging" },
+      "titleFormatted": { "en": "Is !{{|not}} charging" }
+    },
+    {
+      "id": "car_connected",
+      "title": { "en": "Car is connected" },
+      "titleFormatted": { "en": "Car is !{{|not}} connected" }
+    }
+  ]
+}

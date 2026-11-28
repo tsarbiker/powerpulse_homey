@@ -1,0 +1,310 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "be.tsarbiker.powerpulse",
+  "version": "1.0.0",
+  "compatibility": ">=8.0.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "PowerPulse for EcoFlow"
+  },
+  "description": {
+    "en": "Follow your EV charging live in Homey"
+  },
+  "category": [
+    "energy"
+  ],
+  "tags": {
+    "en": [
+      "ecoflow",
+      "powerpulse",
+      "ev charger",
+      "wallbox",
+      "charging"
+    ]
+  },
+  "brandColor": "#1E7F5C",
+  "permissions": [],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Nicolas Remy"
+  },
+  "source": "https://github.com/tsarbiker/powerpulse_homey",
+  "bugs": {
+    "url": "https://github.com/tsarbiker/powerpulse_homey/issues"
+  },
+  "homepage": "https://github.com/tsarbiker/powerpulse_homey",
+  "flow": {
+    "triggers": [
+      {
+        "id": "charging_started",
+        "title": {
+          "en": "Charging started"
+        },
+        "hint": {
+          "en": "The charger started delivering power to the car."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=powerpulse"
+          }
+        ]
+      },
+      {
+        "id": "charging_stopped",
+        "title": {
+          "en": "Charging stopped"
+        },
+        "hint": {
+          "en": "The charger stopped delivering power (car full, paused or unplugged)."
+        },
+        "tokens": [
+          {
+            "name": "session_energy",
+            "type": "number",
+            "title": {
+              "en": "Session energy (kWh)"
+            },
+            "example": 12.5
+          },
+          {
+            "name": "session_cost",
+            "type": "number",
+            "title": {
+              "en": "Session cost"
+            },
+            "example": 2.25
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=powerpulse"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "is_charging",
+        "title": {
+          "en": "Is charging"
+        },
+        "titleFormatted": {
+          "en": "Is !{{|not}} charging"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=powerpulse"
+          }
+        ]
+      },
+      {
+        "id": "car_connected",
+        "title": {
+          "en": "Car is connected"
+        },
+        "titleFormatted": {
+          "en": "Car is !{{|not}} connected"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=powerpulse"
+          }
+        ]
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "name": {
+        "en": "PowerPulse"
+      },
+      "class": "other",
+      "capabilities": [
+        "charger_status",
+        "charging",
+        "ev_connected",
+        "measure_power",
+        "measure_current",
+        "measure_voltage",
+        "session_energy",
+        "session_cost",
+        "charge_current_limit",
+        "measure_temperature"
+      ],
+      "capabilitiesOptions": {
+        "measure_temperature": {
+          "title": {
+            "en": "Charger temperature"
+          }
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "cloud"
+      ],
+      "images": {
+        "small": "/drivers/powerpulse/assets/images/small.png",
+        "large": "/drivers/powerpulse/assets/images/large.png",
+        "xlarge": "/drivers/powerpulse/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "title": {
+              "en": "Log in with your EcoFlow app account"
+            },
+            "usernameLabel": {
+              "en": "E-mail address"
+            },
+            "usernamePlaceholder": {
+              "en": "you@example.com"
+            },
+            "passwordLabel": {
+              "en": "Password"
+            }
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "options": {
+            "title": {
+              "en": "Log in again with your EcoFlow app account"
+            },
+            "usernameLabel": {
+              "en": "E-mail address"
+            },
+            "passwordLabel": {
+              "en": "Password"
+            }
+          }
+        }
+      ],
+      "id": "powerpulse"
+    }
+  ],
+  "capabilities": {
+    "charge_current_limit": {
+      "type": "number",
+      "title": {
+        "en": "Current limit"
+      },
+      "units": {
+        "en": "A"
+      },
+      "decimals": 0,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capability_limit.svg",
+      "insights": false
+    },
+    "charger_status": {
+      "type": "string",
+      "title": {
+        "en": "Status"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capability_status.svg",
+      "insights": false
+    },
+    "charging": {
+      "type": "boolean",
+      "title": {
+        "en": "Charging"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capability_charging.svg",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Charging started"
+      },
+      "insightsTitleFalse": {
+        "en": "Charging stopped"
+      }
+    },
+    "ev_connected": {
+      "type": "boolean",
+      "title": {
+        "en": "Car connected"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capability_plug.svg",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Car connected"
+      },
+      "insightsTitleFalse": {
+        "en": "Car disconnected"
+      }
+    },
+    "session_cost": {
+      "type": "number",
+      "title": {
+        "en": "Session cost"
+      },
+      "units": {
+        "en": "€"
+      },
+      "decimals": 2,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capability_cost.svg",
+      "insights": true
+    },
+    "session_energy": {
+      "type": "number",
+      "title": {
+        "en": "Session energy"
+      },
+      "units": {
+        "en": "kWh"
+      },
+      "decimals": 2,
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/capability_energy.svg",
+      "insights": true
+    }
+  }
+}

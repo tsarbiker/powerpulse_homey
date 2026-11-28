@@ -1,0 +1,15 @@
+{
+  "pair": {
+    "missing_credentials": "Please enter your EcoFlow e-mail address and password.",
+    "login_failed": "EcoFlow login failed: __message__"
+  },
+  "device": {
+    "offline": "No connection to the EcoFlow cloud",
+    "login_failed": "EcoFlow login failed (__message__). Use Repair to log in again."
+  },
+  "status": {
+    "available": "No car",
+    "charging": "Charging",
+    "connected": "Car connected, not charging"
+  }
+}
