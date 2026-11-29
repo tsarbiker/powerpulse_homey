@@ -1,4 +1,7 @@
 {
+  "1.2.1": {
+    "en": "Fixed the total energy charged starting at the energy of the running session instead of 0. The counter is reset once to 0."
+  },
   "1.2.0": {
     "en": "The charger now shows up in Homey Energy as an EV charger, with its total energy charged. Charging start/stop cards are now Homey's standard EV charger cards; \"Charging stopped\" is now \"Charging session ended\". Requires Homey 12.4.5 or newer."
   },
