@@ -7,7 +7,7 @@ class PowerPulseDriver extends Homey.Driver {
 
   async onInit() {
     this.homey.flow.getConditionCard('is_charging')
-      .registerRunListener(async ({ device }) => device.getCapabilityValue('charging') === true);
+      .registerRunListener(async ({ device }) => device.getCapabilityValue('evcharger_charging') === true);
     this.homey.flow.getConditionCard('car_connected')
       .registerRunListener(async ({ device }) => device.getCapabilityValue('ev_connected') === true);
 

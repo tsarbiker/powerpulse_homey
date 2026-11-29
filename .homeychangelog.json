@@ -1,4 +1,7 @@
 {
+  "1.2.0": {
+    "en": "The charger now shows up in Homey Energy as an EV charger, with its total energy charged. Requires Homey 12.4.5 or newer."
+  },
   "1.1.9": {
     "en": "First release: live charging data, charging started and stopped flows, and charger controls."
   }

@@ -1,7 +1,7 @@
 # PowerPulse Gen1 EcoFlow — Homey app
 
 Unofficial [Homey](https://homey.app) app for the original **EcoFlow PowerPulse (Gen 1)** EV charger.
-Not compatible with PowerPulse 2 / 2X.
+Not compatible with PowerPulse 2 / 2X. Requires Homey 12.4.5 or newer.
 
 > Not made by, endorsed by or affiliated with EcoFlow. "EcoFlow" and "PowerPulse" are trademarks of
 > their respective owner and are used only to describe which device this app works with.
@@ -11,6 +11,7 @@ Not compatible with PowerPulse 2 / 2X.
 - Log in with your EcoFlow **app** account (e-mail + password), pick your chargers
 - Live values: status, charging, car connected, power (W), current (A), voltage (V),
   session energy (kWh), session cost, current limit (A), charger temperature
+- Shows up in **Homey Energy** as an EV charger, with a lifetime counter of the energy charged (kWh)
 - Flow cards
   - Triggers: **Charging started**, **Charging stopped** (tokens: session energy, session cost)
   - Conditions: **Is charging**, **Car is connected**

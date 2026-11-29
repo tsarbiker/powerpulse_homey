@@ -2,9 +2,10 @@
   "name": {
     "en": "PowerPulse"
   },
-  "class": "other",
+  "class": "evcharger",
   "capabilities": [
-    "charging",
+    "evcharger_charging",
+    "evcharger_charging_state",
     "charger_status",
     "ev_connected",
     "charging_mode",
@@ -12,6 +13,7 @@
     "measure_power",
     "measure_current",
     "measure_voltage",
+    "meter_power",
     "session_energy",
     "session_cost",
     "measure_temperature",
@@ -23,7 +25,17 @@
       "title": {
         "en": "Charger temperature"
       }
+    },
+    "meter_power": {
+      "title": {
+        "en": "Total energy charged"
+      },
+      "decimals": 2
     }
+  },
+  "energy": {
+    "evCharger": true,
+    "meterPowerImportedCapability": "meter_power"
   },
   "platforms": [
     "local"

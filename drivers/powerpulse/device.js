@@ -20,7 +20,7 @@ class PowerPulseDevice extends Homey.Device {
   async onInit() {
     this.sn = this.getData().id;
     await this._migrateCapabilities();
-    const charging = this.getCapabilityValue('charging');
+    const charging = this.getCapabilityValue('evcharger_charging');
     this._charging = typeof charging === 'boolean' ? charging : null;
 
     this._onReport = (sn, name, params) => {
@@ -38,7 +38,7 @@ class PowerPulseDevice extends Homey.Device {
     this._onOffline = () => this.setUnavailable(this.homey.__('device.offline')).catch(this.error);
     this._onLoginFailed = (err) => this.setUnavailable(this.homey.__('device.login_failed', { message: err.message })).catch(this.error);
 
-    this.registerCapabilityListener('charging', (value) => this.setCharging(value));
+    this.registerCapabilityListener('evcharger_charging', (value) => this.setCharging(value));
     this.registerCapabilityListener('charge_current_limit', (value) => this.setCurrentLimit(value));
     this.registerCapabilityListener('charging_mode', (value) => this.setChargingMode(value));
     this.registerCapabilityListener('indicator_light', (value) => this.setIndicatorLight(value));
@@ -50,11 +50,63 @@ class PowerPulseDevice extends Homey.Device {
     }, SNAPSHOT_INTERVAL_MS);
   }
 
-  /** Devices paired with v1.0.0 lack the control capabilities. */
+  /** Devices paired with older versions lack some capabilities. */
   async _migrateCapabilities() {
+    // v1.2.0: Homey EV charger class with the standard charging capabilities.
+    if (this.getClass() !== 'evcharger') await this.setClass('evcharger').catch(this.error);
+    if (!this.hasCapability('evcharger_charging')) {
+      const wasCharging = this.hasCapability('charging') ? this.getCapabilityValue('charging') : null;
+      await this.addCapability('evcharger_charging').catch(this.error);
+      if (typeof wasCharging === 'boolean') await this.setCapabilityValue('evcharger_charging', wasCharging).catch(this.error);
+    }
+    if (this.hasCapability('charging')) await this.removeCapability('charging').catch(this.error);
+    if (!this.hasCapability('evcharger_charging_state')) await this.addCapability('evcharger_charging_state').catch(this.error);
     for (const cap of ['charging_mode', 'indicator_light', 'plug_and_charge']) {
       if (!this.hasCapability(cap)) await this.addCapability(cap).catch(this.error);
     }
+    if (!this.hasCapability('meter_power')) {
+      await this.addCapability('meter_power').catch(this.error);
+      await this.setCapabilityOptions('meter_power', { title: { en: 'Total energy charged' }, decimals: 2 }).catch(this.error);
+    }
+    if (this.getStoreValue('meterTotal') === null) {
+      // Start the lifetime counter at 0 and treat the session shown now as already counted,
+      // so the next report of that same session does not add it again.
+      await this.setStoreValue('meterTotal', 0);
+      await this.setStoreValue('meterSession', this.getCapabilityValue('session_energy') || 0);
+    }
+    if (this.hasCapability('meter_power') && this.getCapabilityValue('meter_power') === null) {
+      await this.setCapabilityValue('meter_power', this.getStoreValue('meterTotal') || 0).catch(this.error);
+    }
+  }
+
+  /**
+   * Homey Energy needs a kWh counter that never goes down, but the charger only reports the
+   * energy of the current session. Add each session's increase to a lifetime total.
+   * @param {number} sessionKwh energy of the current session
+   * @param {boolean} sessionEnd true for the end-of-session summary (never starts a new session)
+   * @param {string|number} [transactionId] id of the session the value belongs to, if known
+   */
+  async _accumulateEnergy(sessionKwh, sessionEnd = false, transactionId) {
+    if (sessionKwh === undefined || sessionKwh < 0) return;
+    const last = this.getStoreValue('meterSession') || 0;
+    const lastTransaction = this.getStoreValue('meterTransaction');
+    const txn = transactionId ? String(transactionId) : null;
+    if (txn && txn !== lastTransaction) await this.setStoreValue('meterTransaction', txn);
+    let delta;
+    if (txn && lastTransaction && txn !== lastTransaction) {
+      delta = sessionKwh; // a new session started from 0
+    } else if (sessionKwh >= last) {
+      delta = sessionKwh - last;
+    } else if (sessionEnd) {
+      return; // late or rounded summary of a session already counted
+    } else {
+      delta = sessionKwh; // the session counter reset: a new session started from 0
+    }
+    await this.setStoreValue('meterSession', sessionKwh);
+    if (delta <= 0) return;
+    const total = Math.round(((this.getStoreValue('meterTotal') || 0) + delta) * 1000) / 1000;
+    await this.setStoreValue('meterTotal', total);
+    await this._set('meter_power', total);
   }
 
   _attach() {
@@ -151,6 +203,7 @@ class PowerPulseDevice extends Homey.Device {
         }
         await this._set('measure_voltage', scale(p.chargingVoltage, 10));
         await this._set('session_energy', scale(p.totalCharge, 1000));
+        await this._accumulateEnergy(scale(p.totalCharge, 1000), false, p.transactionId);
         await this._set('session_cost', num(p.chargeBill));
         await this._setCurrency(p.monetaryUnit);
         break;
@@ -158,6 +211,7 @@ class PowerPulseDevice extends Homey.Device {
       case 'cpChargingSummaryDataRpt':
         // Sent when a session ends, just before the status changes.
         await this._set('session_energy', scale(p.capacity, 1000));
+        await this._accumulateEnergy(scale(p.capacity, 1000), true);
         await this._set('session_cost', num(p.chargeBill));
         await this._setCurrency(p.monetaryUnit);
         break;
@@ -168,11 +222,16 @@ class PowerPulseDevice extends Homey.Device {
         this._gotStatus = true;
         const key = STATUS_KEYS[status];
         await this._set('charger_status', key ? this.homey.__(`status.${key}`) : `Status ${status}`);
+        this._status = status;
         await this._setCharging(status === STATUS_CHARGING);
+        await this._updateChargingState();
         break;
       }
       case 'cpChargingParameterRpt':
-        if (p.evConnectStatus !== undefined) await this._set('ev_connected', p.evConnectStatus === 1);
+        if (p.evConnectStatus !== undefined) {
+          await this._set('ev_connected', p.evConnectStatus === 1);
+          await this._updateChargingState();
+        }
         await this._set('measure_temperature', scale(p.temperature, 10));
         break;
       case 'cpChargingModeRpt':
@@ -190,6 +249,15 @@ class PowerPulseDevice extends Homey.Device {
     }
   }
 
+  /** Homey's EV charger state, from the charging status and whether a car is plugged in. */
+  async _updateChargingState() {
+    let state;
+    if (this._charging) state = 'plugged_in_charging';
+    else if (this.getCapabilityValue('ev_connected') === true) state = 'plugged_in';
+    else if (this.getCapabilityValue('ev_connected') === false || this._status === 1) state = 'plugged_out';
+    if (state) await this._set('evcharger_charging_state', state);
+  }
+
   async _setCurrency(unit) {
     if (!unit || unit === this.getStoreValue('currency')) return;
     await this.setStoreValue('currency', unit);
@@ -199,7 +267,7 @@ class PowerPulseDevice extends Homey.Device {
   async _setCharging(charging) {
     const previous = this._charging;
     this._charging = charging;
-    await this._set('charging', charging);
+    await this._set('evcharger_charging', charging);
     if (!charging) {
       await this._set('measure_power', 0);
       await this._set('measure_current', 0);
