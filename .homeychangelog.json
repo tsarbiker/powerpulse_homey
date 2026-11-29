@@ -1,4 +1,7 @@
 {
+  "1.2.2": {
+    "en": "Fixed the total energy charged jumping by a whole session. The counter is reset once to 0."
+  },
   "1.2.1": {
     "en": "Fixed the total energy charged starting at the energy of the running session instead of 0. The counter is reset once to 0."
   },

@@ -14,7 +14,7 @@ const MODE_FULL = 0; // full speed (charger maximum)
 const MODE_CUSTOM = 1; // custom current limit
 const MIN_CURRENT = 6;
 const MAX_CURRENT = 16;
-const METER_VERSION = 2; // bump to reset the lifetime energy counter on start
+const METER_VERSION = 3; // bump to reset the lifetime energy counter on start
 
 class PowerPulseDevice extends Homey.Device {
 
@@ -71,8 +71,8 @@ class PowerPulseDevice extends Homey.Device {
     }
     if (this.getStoreValue('meterVersion') !== METER_VERSION) {
       // Start the lifetime counter at 0 and treat the session shown now as already counted,
-      // so the next report of that same session does not add it again. Version 2 also resets
-      // counters that a first build started at the running session's energy.
+      // so the next report of that same session does not add it again. Versions 2 and 3 also
+      // reset counters that earlier builds started at the running session's energy.
       await this.setStoreValue('meterTotal', 0);
       await this.setStoreValue('meterSession', this.getCapabilityValue('session_energy') || 0);
       await this.unsetStoreValue('meterTransaction');
@@ -85,19 +85,15 @@ class PowerPulseDevice extends Homey.Device {
    * Homey Energy needs a kWh counter that never goes down, but the charger only reports the
    * energy of the current session. Add each session's increase to a lifetime total.
    * @param {number} sessionKwh energy of the current session
+   * A new session is recognised by the session energy going down (every session starts at 0).
+   * The transaction id is not used: snapshot replies do not always carry the live session's id.
    * @param {boolean} sessionEnd true for the end-of-session summary (never starts a new session)
-   * @param {string|number} [transactionId] id of the session the value belongs to, if known
    */
-  async _accumulateEnergy(sessionKwh, sessionEnd = false, transactionId) {
+  async _accumulateEnergy(sessionKwh, sessionEnd = false) {
     if (sessionKwh === undefined || sessionKwh < 0) return;
     const last = this.getStoreValue('meterSession') || 0;
-    const lastTransaction = this.getStoreValue('meterTransaction');
-    const txn = transactionId ? String(transactionId) : null;
-    if (txn && txn !== lastTransaction) await this.setStoreValue('meterTransaction', txn);
     let delta;
-    if (txn && lastTransaction && txn !== lastTransaction) {
-      delta = sessionKwh; // a new session started from 0
-    } else if (sessionKwh >= last) {
+    if (sessionKwh >= last) {
       delta = sessionKwh - last;
     } else if (sessionEnd) {
       return; // late or rounded summary of a session already counted
@@ -205,7 +201,7 @@ class PowerPulseDevice extends Homey.Device {
         }
         await this._set('measure_voltage', scale(p.chargingVoltage, 10));
         await this._set('session_energy', scale(p.totalCharge, 1000));
-        await this._accumulateEnergy(scale(p.totalCharge, 1000), false, p.transactionId);
+        await this._accumulateEnergy(scale(p.totalCharge, 1000));
         await this._set('session_cost', num(p.chargeBill));
         await this._setCurrency(p.monetaryUnit);
         break;
