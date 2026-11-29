@@ -14,6 +14,7 @@ const MODE_FULL = 0; // full speed (charger maximum)
 const MODE_CUSTOM = 1; // custom current limit
 const MIN_CURRENT = 6;
 const MAX_CURRENT = 16;
+const METER_VERSION = 2; // bump to reset the lifetime energy counter on start
 
 class PowerPulseDevice extends Homey.Device {
 
@@ -68,14 +69,15 @@ class PowerPulseDevice extends Homey.Device {
       await this.addCapability('meter_power').catch(this.error);
       await this.setCapabilityOptions('meter_power', { title: { en: 'Total energy charged' }, decimals: 2 }).catch(this.error);
     }
-    if (this.getStoreValue('meterTotal') === null) {
+    if (this.getStoreValue('meterVersion') !== METER_VERSION) {
       // Start the lifetime counter at 0 and treat the session shown now as already counted,
-      // so the next report of that same session does not add it again.
+      // so the next report of that same session does not add it again. Version 2 also resets
+      // counters that a first build started at the running session's energy.
       await this.setStoreValue('meterTotal', 0);
       await this.setStoreValue('meterSession', this.getCapabilityValue('session_energy') || 0);
-    }
-    if (this.hasCapability('meter_power') && this.getCapabilityValue('meter_power') === null) {
-      await this.setCapabilityValue('meter_power', this.getStoreValue('meterTotal') || 0).catch(this.error);
+      await this.unsetStoreValue('meterTransaction');
+      await this.setStoreValue('meterVersion', METER_VERSION);
+      if (this.hasCapability('meter_power')) await this.setCapabilityValue('meter_power', 0).catch(this.error);
     }
   }
 
