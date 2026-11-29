@@ -1,21 +1,12 @@
 {
   "triggers": [
     {
-      "id": "charging_started",
-      "title": {
-        "en": "Charging started"
-      },
-      "hint": {
-        "en": "The charger started delivering power to the car."
-      }
-    },
-    {
       "id": "charging_stopped",
       "title": {
-        "en": "Charging stopped"
+        "en": "Charging session ended"
       },
       "hint": {
-        "en": "The charger stopped delivering power (car full, paused or unplugged)."
+        "en": "The charger stopped delivering power (car full, paused or unplugged). Gives the energy and cost of the session."
       },
       "tokens": [
         {
@@ -39,15 +30,6 @@
   ],
   "conditions": [
     {
-      "id": "is_charging",
-      "title": {
-        "en": "Is charging"
-      },
-      "titleFormatted": {
-        "en": "Is !{{|not}} charging"
-      }
-    },
-    {
       "id": "car_connected",
       "title": {
         "en": "Car is connected"
@@ -58,21 +40,6 @@
     }
   ],
   "actions": [
-    {
-      "id": "start_charging",
-      "title": {
-        "en": "Start charging"
-      },
-      "hint": {
-        "en": "A car must be connected."
-      }
-    },
-    {
-      "id": "stop_charging",
-      "title": {
-        "en": "Stop charging"
-      }
-    },
     {
       "id": "set_current_limit",
       "title": {

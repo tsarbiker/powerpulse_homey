@@ -6,14 +6,10 @@ const { login, listDevices, POWERPULSE_PRODUCT_TYPE } = require('../../lib/Ecofl
 class PowerPulseDriver extends Homey.Driver {
 
   async onInit() {
-    this.homey.flow.getConditionCard('is_charging')
-      .registerRunListener(async ({ device }) => device.getCapabilityValue('evcharger_charging') === true);
     this.homey.flow.getConditionCard('car_connected')
       .registerRunListener(async ({ device }) => device.getCapabilityValue('ev_connected') === true);
 
     const action = (id, fn) => this.homey.flow.getActionCard(id).registerRunListener(fn);
-    action('start_charging', ({ device }) => device.setCharging(true));
-    action('stop_charging', ({ device }) => device.setCharging(false));
     action('set_current_limit', ({ device, current }) => device.setCurrentLimit(current));
     action('set_full_speed', ({ device }) => device.setChargingMode('full'));
     action('set_plug_and_charge', ({ device, state }) => device.setPlugAndCharge(state === 'on'));

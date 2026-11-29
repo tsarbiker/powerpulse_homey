@@ -13,10 +13,12 @@ Not compatible with PowerPulse 2 / 2X. Requires Homey 12.4.5 or newer.
   session energy (kWh), session cost, current limit (A), charger temperature
 - Shows up in **Homey Energy** as an EV charger, with a lifetime counter of the energy charged (kWh)
 - Flow cards
-  - Triggers: **Charging started**, **Charging stopped** (tokens: session energy, session cost)
-  - Conditions: **Is charging**, **Car is connected**
-  - Actions: **Start charging**, **Stop charging**, **Set charging current** (6–16 A),
-    **Charge at full speed**, **Turn plug & charge on/off**, **Turn indicator light on/off**
+  - Homey's standard EV charger cards: **Started charging**, **Stopped charging**, **Is charging**,
+    **Start charging**, **Stop charging**, **The EV charger charging state changed / is**
+  - Trigger: **Charging session ended** (tokens: session energy, session cost)
+  - Condition: **Car is connected**
+  - Actions: **Set charging current** (6–16 A), **Charge at full speed**,
+    **Turn plug & charge on/off**, **Turn indicator light on/off**
 - Device controls: charging on/off, charging mode, current limit slider, plug & charge, indicator light
 
 The app connects to the EcoFlow cloud with your EcoFlow app account, the same way the EcoFlow app does.

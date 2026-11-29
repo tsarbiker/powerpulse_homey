@@ -276,7 +276,6 @@ class PowerPulseDevice extends Homey.Device {
 
     if (charging) {
       this.log('Charging started');
-      await this.homey.flow.getDeviceTriggerCard('charging_started').trigger(this, {}, {});
     } else {
       this.log('Charging stopped');
       await this.homey.flow.getDeviceTriggerCard('charging_stopped').trigger(this, {
