@@ -3,6 +3,8 @@
 const Homey = require('homey');
 
 const SNAPSHOT_INTERVAL_MS = 5 * 60 * 1000;
+const HISTORY_INTERVAL_MS = 10 * 60 * 1000;
+const HISTORY_AFTER_SESSION_MS = 2 * 60 * 1000; // give the cloud time to close the session
 
 // cpStaRpt.status values seen so far (others are shown as "Status <n>")
 const STATUS_CHARGING = 3;
@@ -15,6 +17,8 @@ const MODE_CUSTOM = 1; // custom current limit
 const MIN_CURRENT = 6;
 const MAX_CURRENT = 16;
 const METER_VERSION = 3; // bump to reset the lifetime energy counter on start
+const MAX_POWER_KW = 22; // upper bound of what the charger can deliver
+const METER_TOLERANCE_KWH = 0.1; // rounding and timing slack for the plausibility check
 
 class PowerPulseDevice extends Homey.Device {
 
@@ -49,6 +53,62 @@ class PowerPulseDevice extends Homey.Device {
     this._snapshotTimer = this.homey.setInterval(() => {
       if (this.conn) this.conn.requestSnapshot(this.sn);
     }, SNAPSHOT_INTERVAL_MS);
+    this._historyTimer = this.homey.setInterval(() => this._syncHistory(), HISTORY_INTERVAL_MS);
+    this._historyKick = this.homey.setTimeout(() => this._syncHistory(), 30000);
+  }
+
+  /**
+   * Preferred source for the lifetime energy counter: the charging sessions the EcoFlow cloud
+   * keeps (the history in the EcoFlow app). Each session that finished since the last check is
+   * added with the energy EcoFlow recorded, so Homey Energy matches the EcoFlow app. The first
+   * successful read only sets the reference, so sessions already counted are not added again.
+   */
+  async _syncHistory() {
+    if (!this.conn || this._syncingHistory) return;
+    this._syncingHistory = true;
+    try {
+      const orders = await this.conn.getChargingOrders(this.sn);
+      let finishedWh = 0;
+      let running = false;
+      for (const o of orders) {
+        const ended = o.endTime !== undefined && o.endTime !== null && o.endTime !== '' && String(o.endTime) !== '0';
+        const wh = Number(o.chargedEnergy);
+        if (!ended) running = true;
+        else if (Number.isFinite(wh) && wh > 0) finishedWh += wh;
+      }
+      const previousWh = this.getStoreValue('historyWh');
+      await this.setStoreValue('historyWh', finishedWh);
+      if (previousWh === undefined || previousWh === null) {
+        // A session running now was partly counted from the live reports already:
+        // subtract that part when it shows up as finished.
+        const counted = running || this._charging ? (this.getStoreValue('meterSession') || 0) : 0;
+        await this.setStoreValue('historyCredit', counted);
+        this.log(`Charging history found: ${orders.length} sessions, ${finishedWh / 1000} kWh. Using it for the total energy charged.`);
+        return;
+      }
+      let deltaKwh = Math.round(finishedWh - previousWh) / 1000;
+      if (deltaKwh <= 0) return; // nothing new (or EcoFlow dropped old sessions: keep the counter)
+      const credit = this.getStoreValue('historyCredit') || 0;
+      if (credit > 0) {
+        await this.setStoreValue('historyCredit', 0);
+        deltaKwh = Math.max(0, deltaKwh - credit);
+        if (deltaKwh === 0) return;
+      }
+      const total = Math.round(((this.getStoreValue('meterTotal') || 0) + deltaKwh) * 1000) / 1000;
+      await this.setStoreValue('meterTotal', total);
+      await this._set('meter_power', total);
+      this.log(`Charging history: +${deltaKwh} kWh, total ${total} kWh`);
+    } catch (err) {
+      this.log(`Charging history unavailable: ${err.message}`);
+    } finally {
+      this._syncingHistory = false;
+    }
+  }
+
+  /** True once the EcoFlow charging history drives the energy counter. */
+  _usesHistory() {
+    const wh = this.getStoreValue('historyWh');
+    return wh !== undefined && wh !== null;
   }
 
   /** Devices paired with older versions lack some capabilities. */
@@ -79,6 +139,8 @@ class PowerPulseDevice extends Homey.Device {
       await this.setStoreValue('meterVersion', METER_VERSION);
       if (this.hasCapability('meter_power')) await this.setCapabilityValue('meter_power', 0).catch(this.error);
     }
+    // v1.2.3: time of the last accepted session value, for the plausibility check.
+    if (!this.getStoreValue('meterTime')) await this.setStoreValue('meterTime', Date.now());
   }
 
   /**
@@ -91,7 +153,11 @@ class PowerPulseDevice extends Homey.Device {
    */
   async _accumulateEnergy(sessionKwh, sessionEnd = false) {
     if (sessionKwh === undefined || sessionKwh < 0) return;
+    if (this._usesHistory()) return; // the EcoFlow charging history is counted instead
     const last = this.getStoreValue('meterSession') || 0;
+    const now = Date.now();
+    const since = this._lastMeterReport || this.getStoreValue('meterTime') || now;
+    this._lastMeterReport = now;
     let delta;
     if (sessionKwh >= last) {
       delta = sessionKwh - last;
@@ -100,7 +166,17 @@ class PowerPulseDevice extends Homey.Device {
     } else {
       delta = sessionKwh; // the session counter reset: a new session started from 0
     }
+    // Snapshot replies and idle reports can carry a stale session value (the last session's
+    // total, or 0). Alternating between it and the live value would count the session again
+    // on every flip. Reject increases the charger cannot physically have delivered since the
+    // previous report, and keep the previous value as reference.
+    const maxKwh = (MAX_POWER_KW * (now - since)) / 3600000 + METER_TOLERANCE_KWH;
+    if (delta > maxKwh) {
+      this.log(`Ignoring session energy ${sessionKwh} kWh (was ${last} kWh): +${delta} kWh is more than ${maxKwh.toFixed(2)} kWh possible`);
+      return;
+    }
     await this.setStoreValue('meterSession', sessionKwh);
+    await this.setStoreValue('meterTime', now);
     if (delta <= 0) return;
     const total = Math.round(((this.getStoreValue('meterTotal') || 0) + delta) * 1000) / 1000;
     await this.setStoreValue('meterTotal', total);
@@ -276,6 +352,8 @@ class PowerPulseDevice extends Homey.Device {
       this.log('Charging started');
     } else {
       this.log('Charging stopped');
+      this.homey.clearTimeout(this._historyKick);
+      this._historyKick = this.homey.setTimeout(() => this._syncHistory(), HISTORY_AFTER_SESSION_MS);
       await this.homey.flow.getDeviceTriggerCard('charging_stopped').trigger(this, {
         session_energy: this.getCapabilityValue('session_energy') || 0,
         session_cost: this.getCapabilityValue('session_cost') || 0,
@@ -285,6 +363,8 @@ class PowerPulseDevice extends Homey.Device {
 
   async onUninit() {
     this.homey.clearInterval(this._snapshotTimer);
+    this.homey.clearInterval(this._historyTimer);
+    this.homey.clearTimeout(this._historyKick);
     this.homey.clearTimeout(this._retryTimer);
     this._detach();
   }

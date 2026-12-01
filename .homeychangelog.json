@@ -1,4 +1,7 @@
 {
+  "1.2.3": {
+    "en": "The total energy charged (and Homey Energy) now follows the charging history kept by EcoFlow, so it matches the EcoFlow app. Each session is added when it ends. Also fixed sessions being counted several times."
+  },
   "1.2.2": {
     "en": "Fixed the total energy charged jumping by a whole session. The counter is reset once to 0."
   },
