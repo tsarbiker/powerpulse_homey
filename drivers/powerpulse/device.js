@@ -68,6 +68,12 @@ class PowerPulseDevice extends Homey.Device {
     this._syncingHistory = true;
     try {
       const orders = await this.conn.getChargingOrders(this.sn);
+      if (orders.length === 0) {
+        // Some accounts get an empty history although the EcoFlow app lists sessions. Switching
+        // to it would freeze the counter, so keep counting live until sessions show up.
+        if (this._usesHistory() && !this.getStoreValue('historyWh')) await this.unsetStoreValue('historyWh');
+        return;
+      }
       let finishedWh = 0;
       let running = false;
       for (const o of orders) {

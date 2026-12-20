@@ -1,4 +1,7 @@
 {
+  "1.2.4": {
+    "en": "The total energy charged keeps counting live when EcoFlow returns no charging history, and never counts another charger's sessions."
+  },
   "1.2.3": {
     "en": "The total energy charged (and Homey Energy) now follows the charging history kept by EcoFlow, so it matches the EcoFlow app. Each session is added when it ends. Also fixed sessions being counted several times."
   },
